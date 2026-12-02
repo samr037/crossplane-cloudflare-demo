@@ -15,3 +15,5 @@ from `../providerconfigs.yaml`). Remove all: `kubectl delete -f examples/`.
 
 None of them issues a certificate (no proxied record, custom hostname or
 custom domain), so nothing shows up in Certificate Transparency logs.
+
+Dashboard link of every object: `./dashboard-links.py` (reads the cluster).

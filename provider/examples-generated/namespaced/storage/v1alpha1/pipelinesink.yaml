@@ -1,0 +1,50 @@
+apiVersion: storage.cloudflare.m.crossplane.io/v1alpha1
+kind: PipelineSink
+metadata:
+  annotations:
+    meta.upbound.io/example-id: storage/v1alpha1/pipelinesink
+  labels:
+    testing.upbound.io/example-name: example_pipeline_sink
+  name: example-pipeline-sink
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    config:
+      accountId: account_id
+      bucket: bucket
+      credentials:
+        accessKeyId: access_key_id
+        secretAccessKeySecretRef:
+          key: example-key
+          name: example-secret
+      fileNaming:
+        prefix: prefix
+        strategy: serial
+        suffix: suffix
+      jurisdiction: jurisdiction
+      partitioning:
+        timePattern: year=%Y/month=%m/day=%d/hour=%H
+      path: path
+      rollingPolicy:
+        fileSizeBytes: 0
+        inactivitySeconds: 1
+        intervalSeconds: 1
+    format:
+      compression: uncompressed
+      decimalEncoding: number
+      timestampFormat: rfc3339
+      type: json
+      unstructured: true
+    name: my_sink
+    schema:
+      fields:
+      - metadataKey: metadata_key
+        name: name
+        required: true
+        sqlName: sql_name
+        type: int32
+      inferred: true
+    type: r2

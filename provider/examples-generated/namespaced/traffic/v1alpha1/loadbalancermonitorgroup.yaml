@@ -1,0 +1,20 @@
+apiVersion: traffic.cloudflare.m.crossplane.io/v1alpha1
+kind: LoadBalancerMonitorGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: traffic/v1alpha1/loadbalancermonitorgroup
+  labels:
+    testing.upbound.io/example-name: example_load_balancer_monitor_group
+  name: example-load-balancer-monitor-group
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    description: Primary datacenter monitors
+    members:
+    - enabled: true
+      monitorId: monitor_id
+      monitoringOnly: false
+      mustBeHealthy: true

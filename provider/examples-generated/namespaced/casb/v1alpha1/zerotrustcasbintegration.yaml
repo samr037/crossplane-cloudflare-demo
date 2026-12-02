@@ -1,0 +1,21 @@
+apiVersion: casb.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustCasbIntegration
+metadata:
+  annotations:
+    meta.upbound.io/example-id: casb/v1alpha1/zerotrustcasbintegration
+  labels:
+    testing.upbound.io/example-name: google_cloud_platform
+  name: google-cloud-platform
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    googleCloudPlatform:
+      googleCloudPlatformServiceAccount:
+        serviceAccountKeyJsonSecretRef:
+          key: attribute.service-account-key.json
+          name: example-secret
+    name: My Google Cloud Platform integration
+    paused: false

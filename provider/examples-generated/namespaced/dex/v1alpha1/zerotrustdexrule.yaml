@@ -1,0 +1,17 @@
+apiVersion: dex.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustDexRule
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dex/v1alpha1/zerotrustdexrule
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_dex_rule
+  name: example-zero-trust-dex-rule
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    description: description
+    match: match
+    name: name

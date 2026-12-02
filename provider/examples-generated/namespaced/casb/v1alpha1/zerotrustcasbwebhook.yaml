@@ -1,0 +1,26 @@
+apiVersion: casb.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustCasbWebhook
+metadata:
+  annotations:
+    meta.upbound.io/example-id: casb/v1alpha1/zerotrustcasbwebhook
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_casb_webhook
+  name: example-zero-trust-casb-webhook
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    authenticationType: HMAC-Signing
+    destinationUrl: https://example.com/webhook
+    headers:
+    - key: X-Custom-Header
+      valueSecretRef:
+        key: example-key
+        name: example-secret
+    label: Send to Slack
+    signingSecretSecretRef:
+      key: example-key
+      name: example-secret
+    status: enabled

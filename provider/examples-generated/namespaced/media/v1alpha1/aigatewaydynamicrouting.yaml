@@ -1,0 +1,22 @@
+apiVersion: media.cloudflare.m.crossplane.io/v1alpha1
+kind: AiGatewayDynamicRouting
+metadata:
+  annotations:
+    meta.upbound.io/example-id: media/v1alpha1/aigatewaydynamicrouting
+  labels:
+    testing.upbound.io/example-name: example_ai_gateway_dynamic_routing
+  name: example-ai-gateway-dynamic-routing
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    elements:
+    - id: id
+      outputs:
+        next:
+          elementId: elementId
+      type: start
+    gatewayId: "54442216"
+    name: x

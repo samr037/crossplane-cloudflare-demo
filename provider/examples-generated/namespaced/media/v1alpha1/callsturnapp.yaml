@@ -1,0 +1,15 @@
+apiVersion: media.cloudflare.m.crossplane.io/v1alpha1
+kind: CallsTurnApp
+metadata:
+  annotations:
+    meta.upbound.io/example-id: media/v1alpha1/callsturnapp
+  labels:
+    testing.upbound.io/example-name: example_calls_turn_app
+  name: example-calls-turn-app
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    name: my-turn-key

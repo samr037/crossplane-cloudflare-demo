@@ -1,0 +1,101 @@
+apiVersion: media.cloudflare.m.crossplane.io/v1alpha1
+kind: AiGateway
+metadata:
+  annotations:
+    meta.upbound.io/example-id: media/v1alpha1/aigateway
+  labels:
+    testing.upbound.io/example-name: example_ai_gateway
+  name: example-ai-gateway
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    authentication: true
+    byokOnly: true
+    cacheInvalidateOnUpdate: true
+    cacheTtl: 0
+    collectLogs: true
+    dlp:
+      action: BLOCK
+      enabled: true
+      profiles:
+      - string
+    guardrails:
+      prompt:
+        p1: FLAG
+        s1: FLAG
+        s2: FLAG
+        s3: FLAG
+        s4: FLAG
+        s5: FLAG
+        s6: FLAG
+        s7: FLAG
+        s8: FLAG
+        s9: FLAG
+        s10: FLAG
+        s11: FLAG
+        s12: FLAG
+        s13: FLAG
+        s14: FLAG
+      response:
+        p1: FLAG
+        s1: FLAG
+        s2: FLAG
+        s3: FLAG
+        s4: FLAG
+        s5: FLAG
+        s6: FLAG
+        s7: FLAG
+        s8: FLAG
+        s9: FLAG
+        s10: FLAG
+        s11: FLAG
+        s12: FLAG
+        s13: FLAG
+        s14: FLAG
+    logClassification: true
+    logManagement: 10000
+    logManagementStrategy: STOP_INSERTING
+    logpush: true
+    logpushPublicKey: xxxxxxxxxxxxxxxx
+    otel:
+    - authorization: authorization
+      contentType: json
+      headers:
+        foo: string
+      url: https://example.com
+    rateLimitingInterval: 0
+    rateLimitingLimit: 0
+    rateLimitingTechnique: fixed
+    retryBackoff: constant
+    retryDelay: 0
+    retryMaxAttempts: 1
+    spendLimits:
+      enabled: true
+      rules:
+      - aiGatewayProvider:
+          mode: filter
+          values:
+          - string
+        enabled: true
+        id: x
+        limit: 1
+        limitType: cost
+        metadata:
+          foo:
+            mode: partition
+        model:
+          mode: filter
+          values:
+          - string
+        technique: fixed
+        window: 1
+    storeId: store_id
+    stripe:
+      authorization: authorization
+      usageEvents:
+      - payload: payload
+    workersAiBillingMode: postpaid
+    zdr: true

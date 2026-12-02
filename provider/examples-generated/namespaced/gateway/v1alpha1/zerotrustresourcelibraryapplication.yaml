@@ -1,0 +1,29 @@
+apiVersion: gateway.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustResourceLibraryApplication
+metadata:
+  annotations:
+    meta.upbound.io/example-id: gateway/v1alpha1/zerotrustresourcelibraryapplication
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_resource_library_application
+  name: example-zero-trust-resource-library-application
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    categoryId: 12
+    hostnames:
+    - example.com
+    - foo.com
+    humanId: HR
+    ipSubnets:
+    - 192.168.1.0/24
+    - 2001:db8::/48
+    name: HR
+    portProtocols:
+    - tcp/443
+    - udp/10000-20000
+    supportDomains:
+    - example.com
+    - foo.com

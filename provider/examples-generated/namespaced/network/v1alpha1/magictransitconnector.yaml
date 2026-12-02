@@ -1,0 +1,27 @@
+apiVersion: network.cloudflare.m.crossplane.io/v1alpha1
+kind: MagicTransitConnector
+metadata:
+  annotations:
+    meta.upbound.io/example-id: network/v1alpha1/magictransitconnector
+  labels:
+    testing.upbound.io/example-name: example_magic_transit_connector
+  name: example-magic-transit-connector
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    activated: true
+    device:
+      id: id
+      provisionLicense: true
+      serialNumber: serial_number
+    interrupt_window_days_of_week:
+    - Sunday
+    interrupt_window_embargo_dates:
+    - string
+    interruptWindowDurationHours: 1
+    interruptWindowHourOfDay: 0
+    notes: notes
+    timezone: timezone

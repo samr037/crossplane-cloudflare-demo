@@ -1,0 +1,16 @@
+apiVersion: gateway.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustGatewayProxyEndpoint
+metadata:
+  annotations:
+    meta.upbound.io/example-id: gateway/v1alpha1/zerotrustgatewayproxyendpoint
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_gateway_proxy_endpoint
+  name: example-zero-trust-gateway-proxy-endpoint
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    kind: ip
+    name: Devops team

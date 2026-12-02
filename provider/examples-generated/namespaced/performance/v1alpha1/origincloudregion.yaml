@@ -1,0 +1,17 @@
+apiVersion: performance.cloudflare.m.crossplane.io/v1alpha1
+kind: OriginCloudRegion
+metadata:
+  annotations:
+    meta.upbound.io/example-id: performance/v1alpha1/origincloudregion
+  labels:
+    testing.upbound.io/example-name: example_origin_cloud_region
+  name: example-origin-cloud-region
+  namespace: crossplane-system
+spec:
+  forProvider:
+    originIp: 192.0.2.1
+    region: us-east-1
+    vendor: aws
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

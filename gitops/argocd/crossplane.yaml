@@ -1,0 +1,22 @@
+# Argo CD: Crossplane core from the Helm chart, values from this repo.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: crossplane
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "0" }
+spec:
+  project: default
+  sources:
+    - repoURL: https://charts.crossplane.io/stable
+      chart: crossplane
+      targetRevision: 2.5.0
+      helm:
+        valueFiles: [$values/gitops/crossplane/values.yaml]
+    - repoURL: https://github.com/samr037/crossplane-cloudflare-demo.git   # this repo
+      targetRevision: main
+      ref: values
+  destination: { server: https://kubernetes.default.svc, namespace: crossplane-system }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

@@ -1,0 +1,20 @@
+apiVersion: devices.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustDeviceDeploymentGroups
+metadata:
+  annotations:
+    meta.upbound.io/example-id: devices/v1alpha1/zerotrustdevicedeploymentgroups
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_device_deployment_groups
+  name: example-zero-trust-device-deployment-groups
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    name: Engineering Ring 0
+    policyIds:
+    - string
+    versionConfig:
+    - targetEnvironment: windows
+      version: 2026.6.234.0

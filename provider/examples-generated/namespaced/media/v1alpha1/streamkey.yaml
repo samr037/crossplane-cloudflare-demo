@@ -1,0 +1,14 @@
+apiVersion: media.cloudflare.m.crossplane.io/v1alpha1
+kind: StreamKey
+metadata:
+  annotations:
+    meta.upbound.io/example-id: media/v1alpha1/streamkey
+  labels:
+    testing.upbound.io/example-name: example_stream_key
+  name: example-stream-key
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

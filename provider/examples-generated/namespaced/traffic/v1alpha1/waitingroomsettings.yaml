@@ -1,0 +1,15 @@
+apiVersion: traffic.cloudflare.m.crossplane.io/v1alpha1
+kind: WaitingRoomSettings
+metadata:
+  annotations:
+    meta.upbound.io/example-id: traffic/v1alpha1/waitingroomsettings
+  labels:
+    testing.upbound.io/example-name: example_waiting_room_settings
+  name: example-waiting-room-settings
+  namespace: crossplane-system
+spec:
+  forProvider:
+    searchEngineCrawlerBypass: true
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

@@ -1,0 +1,15 @@
+apiVersion: media.cloudflare.m.crossplane.io/v1alpha1
+kind: CallsSfuApp
+metadata:
+  annotations:
+    meta.upbound.io/example-id: media/v1alpha1/callssfuapp
+  labels:
+    testing.upbound.io/example-name: example_calls_sfu_app
+  name: example-calls-sfu-app
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    name: production-realtime-app

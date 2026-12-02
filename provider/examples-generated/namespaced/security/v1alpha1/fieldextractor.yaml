@@ -1,0 +1,21 @@
+apiVersion: security.cloudflare.m.crossplane.io/v1alpha1
+kind: FieldExtractor
+metadata:
+  annotations:
+    meta.upbound.io/example-id: security/v1alpha1/fieldextractor
+  labels:
+    testing.upbound.io/example-name: example_field_extractor
+  name: example-field-extractor
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    extractor: llm_prompts
+    rules:
+    - description: description
+      fields:
+      - expression: x
+        name: x
+      ref: x

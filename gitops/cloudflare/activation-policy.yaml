@@ -1,0 +1,40 @@
+# Cloudflare kinds that get a CRD. Add one line per kind, then commit.
+# Activation is one-way: an activated kind cannot be deactivated.
+# List the available kinds: kubectl get mrd | grep crossplane.io
+apiVersion: apiextensions.crossplane.io/v1alpha1
+kind: ManagedResourceActivationPolicy
+metadata:
+  name: cloudflare-activation
+spec:
+  activate:
+  - accountmembers.iam.cloudflare.m.crossplane.io
+  - accounts.iam.cloudflare.m.crossplane.io
+  - accounttokens.iam.cloudflare.m.crossplane.io
+  - apitokens.iam.cloudflare.m.crossplane.io
+  - d1databases.storage.cloudflare.m.crossplane.io
+  - dnsrecords.dns.cloudflare.m.crossplane.io
+  - pagesprojects.pages.cloudflare.m.crossplane.io
+  - queues.storage.cloudflare.m.crossplane.io
+  - r2bucketcors.storage.cloudflare.m.crossplane.io
+  - r2bucketeventnotifications.storage.cloudflare.m.crossplane.io
+  - r2bucketlifecycles.storage.cloudflare.m.crossplane.io
+  - r2bucketlocks.storage.cloudflare.m.crossplane.io
+  - r2buckets.storage.cloudflare.m.crossplane.io
+  - rulelistitems.security.cloudflare.m.crossplane.io
+  - rulelists.security.cloudflare.m.crossplane.io
+  - rulesets.security.cloudflare.m.crossplane.io
+  - turnstilewidgets.security.cloudflare.m.crossplane.io
+  - workerskvnamespaces.workers.cloudflare.m.crossplane.io
+  - workersscripts.workers.cloudflare.m.crossplane.io
+  - zerotrustaccessapplications.access.cloudflare.m.crossplane.io
+  - zerotrustaccessgroups.access.cloudflare.m.crossplane.io
+  - zerotrustaccesspolicies.access.cloudflare.m.crossplane.io
+  - zerotrustaccessservicetokens.access.cloudflare.m.crossplane.io
+  - zerotrustgatewaypolicies.gateway.cloudflare.m.crossplane.io
+  - zerotrustlists.gateway.cloudflare.m.crossplane.io
+  - zerotrusttunnelcloudflaredconfigs.tunnel.cloudflare.m.crossplane.io
+  - zerotrusttunnelcloudflareds.tunnel.cloudflare.m.crossplane.io
+  - zerotrusttunnelcloudflaredvirtualnetworks.tunnel.cloudflare.m.crossplane.io
+  - zones.zone.cloudflare.m.crossplane.io
+  - zonesettings.performance.cloudflare.m.crossplane.io
+  - zerotrustaccesstags.access.cloudflare.m.crossplane.io

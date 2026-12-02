@@ -1,0 +1,844 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: zerotrustaccessaicontrolsmcpservers.access.cloudflare.m.crossplane.io
+spec:
+  group: access.cloudflare.m.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - cloudflare
+    kind: ZeroTrustAccessAiControlsMcpServer
+    listKind: ZeroTrustAccessAiControlsMcpServerList
+    plural: zerotrustaccessaicontrolsmcpservers
+    singular: zerotrustaccessaicontrolsmcpserver
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ZeroTrustAccessAiControlsMcpServer is the Schema for the ZeroTrustAccessAiControlsMcpServers
+          API. Accepted Permissions MCP Portals ReadMCP Portals Write
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ZeroTrustAccessAiControlsMcpServerSpec defines the desired
+              state of ZeroTrustAccessAiControlsMcpServer
+            properties:
+              forProvider:
+                properties:
+                  accountId:
+                    description: (String)
+                    type: string
+                  accountIdRef:
+                    description: Reference to a Account in iam to populate accountId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  accountIdSelector:
+                    description: Selector for a Account in iam to populate accountId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  authCredentialsSecretRef:
+                    description: |-
+                      abc123"), which is wrapped server-side as Authorization: Bearer <token>, or a JSON-encoded object of the form {"headers":{"Header-Name":"value",...}} for custom or multiple static headers (e.g. Cloudflare Access service tokens: {"headers":{"cf-access-client-id":"...","cf-access-client-secret":"..."}}). For auth_type "oauth" with a pre-registered client, send a JSON-encoded object containing auth_mode:"manual", config.authorization_endpoint, config.token_endpoint, and registration_info.client_id. Also provide registration_info.redirect_uris unless is_shared_oauth_callback_enabled is true. Optional fields include config.issuer, config.revocation_endpoint, registration_info.scope, and registration_info.token_endpoint_auth_method. Send the client secret in the separate client_secret field. Omit auth_credentials on update to preserve the existing configuration.
+                      Credential configuration for the upstream MCP server. For auth_type "bearer", either a raw token string (e.g. "sk-abc123"), which is wrapped server-side as `Authorization: Bearer <token>`, or a JSON-encoded object of the form `{"headers":{"Header-Name":"value",...}}` for custom or multiple static headers (e.g. Cloudflare Access service tokens: `{"headers":{"cf-access-client-id":"...","cf-access-client-secret":"..."}}`). For auth_type "oauth" with a pre-registered client, send a JSON-encoded object containing `auth_mode:"manual"`, `config.authorization_endpoint`, `config.token_endpoint`, and `registration_info.client_id`. Also provide `registration_info.redirect_uris` unless `is_shared_oauth_callback_enabled` is true. Optional fields include `config.issuer`, `config.revocation_endpoint`, `registration_info.scope`, and `registration_info.token_endpoint_auth_method`. Send the client secret in the separate `client_secret` field. Omit `auth_credentials` on update to preserve the existing configuration.
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
+                  authType:
+                    description: |-
+                      (String) Authentication method used to connect to the upstream MCP server.
+                      Available values: "oauth", "bearer", "unauthenticated".
+                      Authentication method used to connect to the upstream MCP server.
+                      Available values: "oauth", "bearer", "unauthenticated".
+                    type: string
+                  clientSecretSecretRef:
+                    description: |-
+                      registered OAuth client. This field is accepted on create or update only when 'auth_credentials.auth_mode' is 'manual'. It is required when creating an MCP server with manual OAuth credentials or changing an existing server to use manual OAuth credentials. Omit 'client_secret' on update to preserve the existing secret. Provide a new 'client_secret' to rotate the secret. The secret is never returned by read, create, or update requests.
+                      Provides 'client_secret' for a pre-registered OAuth client. This field is accepted on create or update only when 'auth_credentials.auth_mode' is 'manual'. It is required when creating an MCP server with manual OAuth credentials or changing an existing server to use manual OAuth credentials. Omit 'client_secret' on update to preserve the existing secret. Provide a new 'client_secret' to rotate the secret. The secret is never returned by read, create, or update requests.
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
+                  description:
+                    description: |-
+                      (String) Optional description of the MCP server.
+                      Optional description of the MCP server.
+                    type: string
+                  hostname:
+                    description: |-
+                      (String) URL of the upstream MCP endpoint.
+                      URL of the upstream MCP endpoint.
+                    type: string
+                  isSharedOauthCallbackEnabled:
+                    description: |-
+                      user authorization uses the shared Cloudflare callback URL as the 'redirect_uri' instead of the portal callback URL. The default is false. Set 'is_shared_oauth_callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
+                      When true, per-user authorization uses the shared Cloudflare callback URL as the 'redirect_uri' instead of the portal callback URL. The default is false. Set 'is_shared_oauth_callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
+                    type: boolean
+                  name:
+                    description: |-
+                      (String) Display name for the MCP server.
+                      Display name for the MCP server.
+                    type: string
+                  secureWebGateway:
+                    description: |-
+                      (Boolean) Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
+                      Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
+                    type: boolean
+                  updatedPrompts:
+                    description: wide prompt capability overrides. (see below for
+                      nested schema)
+                    items:
+                      properties:
+                        alias:
+                          description: |-
+                            (String) Custom name exposed for the capability.
+                            Custom name exposed for the capability.
+                          type: string
+                        description:
+                          description: |-
+                            (String) Optional description of the MCP server.
+                            Custom description exposed for the capability.
+                          type: string
+                        enabled:
+                          description: |-
+                            (Boolean) Whether the capability is available through the MCP server.
+                            Whether the capability is available through the MCP server.
+                          type: boolean
+                        name:
+                          description: |-
+                            (String) Display name for the MCP server.
+                            Name of the tool or prompt capability to override.
+                          type: string
+                      type: object
+                    type: array
+                  updatedTools:
+                    description: wide tool capability overrides. (see below for nested
+                      schema)
+                    items:
+                      properties:
+                        alias:
+                          description: |-
+                            (String) Custom name exposed for the capability.
+                            Custom name exposed for the capability.
+                          type: string
+                        description:
+                          description: |-
+                            (String) Optional description of the MCP server.
+                            Custom description exposed for the capability.
+                          type: string
+                        enabled:
+                          description: |-
+                            (Boolean) Whether the capability is available through the MCP server.
+                            Whether the capability is available through the MCP server.
+                          type: boolean
+                        name:
+                          description: |-
+                            (String) Display name for the MCP server.
+                            Name of the tool or prompt capability to override.
+                          type: string
+                      type: object
+                    type: array
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  accountId:
+                    description: (String)
+                    type: string
+                  accountIdRef:
+                    description: Reference to a Account in iam to populate accountId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  accountIdSelector:
+                    description: Selector for a Account in iam to populate accountId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  authCredentialsSecretRef:
+                    description: |-
+                      abc123"), which is wrapped server-side as Authorization: Bearer <token>, or a JSON-encoded object of the form {"headers":{"Header-Name":"value",...}} for custom or multiple static headers (e.g. Cloudflare Access service tokens: {"headers":{"cf-access-client-id":"...","cf-access-client-secret":"..."}}). For auth_type "oauth" with a pre-registered client, send a JSON-encoded object containing auth_mode:"manual", config.authorization_endpoint, config.token_endpoint, and registration_info.client_id. Also provide registration_info.redirect_uris unless is_shared_oauth_callback_enabled is true. Optional fields include config.issuer, config.revocation_endpoint, registration_info.scope, and registration_info.token_endpoint_auth_method. Send the client secret in the separate client_secret field. Omit auth_credentials on update to preserve the existing configuration.
+                      Credential configuration for the upstream MCP server. For auth_type "bearer", either a raw token string (e.g. "sk-abc123"), which is wrapped server-side as `Authorization: Bearer <token>`, or a JSON-encoded object of the form `{"headers":{"Header-Name":"value",...}}` for custom or multiple static headers (e.g. Cloudflare Access service tokens: `{"headers":{"cf-access-client-id":"...","cf-access-client-secret":"..."}}`). For auth_type "oauth" with a pre-registered client, send a JSON-encoded object containing `auth_mode:"manual"`, `config.authorization_endpoint`, `config.token_endpoint`, and `registration_info.client_id`. Also provide `registration_info.redirect_uris` unless `is_shared_oauth_callback_enabled` is true. Optional fields include `config.issuer`, `config.revocation_endpoint`, `registration_info.scope`, and `registration_info.token_endpoint_auth_method`. Send the client secret in the separate `client_secret` field. Omit `auth_credentials` on update to preserve the existing configuration.
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
+                  authType:
+                    description: |-
+                      (String) Authentication method used to connect to the upstream MCP server.
+                      Available values: "oauth", "bearer", "unauthenticated".
+                      Authentication method used to connect to the upstream MCP server.
+                      Available values: "oauth", "bearer", "unauthenticated".
+                    type: string
+                  clientSecretSecretRef:
+                    description: |-
+                      registered OAuth client. This field is accepted on create or update only when 'auth_credentials.auth_mode' is 'manual'. It is required when creating an MCP server with manual OAuth credentials or changing an existing server to use manual OAuth credentials. Omit 'client_secret' on update to preserve the existing secret. Provide a new 'client_secret' to rotate the secret. The secret is never returned by read, create, or update requests.
+                      Provides 'client_secret' for a pre-registered OAuth client. This field is accepted on create or update only when 'auth_credentials.auth_mode' is 'manual'. It is required when creating an MCP server with manual OAuth credentials or changing an existing server to use manual OAuth credentials. Omit 'client_secret' on update to preserve the existing secret. Provide a new 'client_secret' to rotate the secret. The secret is never returned by read, create, or update requests.
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
+                  description:
+                    description: |-
+                      (String) Optional description of the MCP server.
+                      Optional description of the MCP server.
+                    type: string
+                  hostname:
+                    description: |-
+                      (String) URL of the upstream MCP endpoint.
+                      URL of the upstream MCP endpoint.
+                    type: string
+                  isSharedOauthCallbackEnabled:
+                    description: |-
+                      user authorization uses the shared Cloudflare callback URL as the 'redirect_uri' instead of the portal callback URL. The default is false. Set 'is_shared_oauth_callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
+                      When true, per-user authorization uses the shared Cloudflare callback URL as the 'redirect_uri' instead of the portal callback URL. The default is false. Set 'is_shared_oauth_callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
+                    type: boolean
+                  name:
+                    description: |-
+                      (String) Display name for the MCP server.
+                      Display name for the MCP server.
+                    type: string
+                  secureWebGateway:
+                    description: |-
+                      (Boolean) Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
+                      Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
+                    type: boolean
+                  updatedPrompts:
+                    description: wide prompt capability overrides. (see below for
+                      nested schema)
+                    items:
+                      properties:
+                        alias:
+                          description: |-
+                            (String) Custom name exposed for the capability.
+                            Custom name exposed for the capability.
+                          type: string
+                        description:
+                          description: |-
+                            (String) Optional description of the MCP server.
+                            Custom description exposed for the capability.
+                          type: string
+                        enabled:
+                          description: |-
+                            (Boolean) Whether the capability is available through the MCP server.
+                            Whether the capability is available through the MCP server.
+                          type: boolean
+                        name:
+                          description: |-
+                            (String) Display name for the MCP server.
+                            Name of the tool or prompt capability to override.
+                          type: string
+                      type: object
+                    type: array
+                  updatedTools:
+                    description: wide tool capability overrides. (see below for nested
+                      schema)
+                    items:
+                      properties:
+                        alias:
+                          description: |-
+                            (String) Custom name exposed for the capability.
+                            Custom name exposed for the capability.
+                          type: string
+                        description:
+                          description: |-
+                            (String) Optional description of the MCP server.
+                            Custom description exposed for the capability.
+                          type: string
+                        enabled:
+                          description: |-
+                            (Boolean) Whether the capability is available through the MCP server.
+                            Whether the capability is available through the MCP server.
+                          type: boolean
+                        name:
+                          description: |-
+                            (String) Display name for the MCP server.
+                            Name of the tool or prompt capability to override.
+                          type: string
+                      type: object
+                    type: array
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  kind: ClusterProviderConfig
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  kind:
+                    description: Kind of the referenced object.
+                    type: string
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                required:
+                - kind
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.authType is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.authType)
+                || (has(self.initProvider) && has(self.initProvider.authType))'
+            - message: spec.forProvider.hostname is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.hostname)
+                || (has(self.initProvider) && has(self.initProvider.hostname))'
+            - message: spec.forProvider.name is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.name)
+                || (has(self.initProvider) && has(self.initProvider.name))'
+          status:
+            description: ZeroTrustAccessAiControlsMcpServerStatus defines the observed
+              state of ZeroTrustAccessAiControlsMcpServer.
+            properties:
+              atProvider:
+                properties:
+                  accountId:
+                    description: (String)
+                    type: string
+                  authConfigSummary:
+                    description: (Attributes) Safe subset of auth_credentials surfaced
+                      to the dashboard. Includes auth_mode (dcr|manual), has_client_secret,
+                      client_secret_version, and the OAuth endpoints + client_id for
+                      manual servers. Never includes the secret value. (see below
+                      for nested schema)
+                    properties:
+                      authMode:
+                        description: |-
+                          (String) Available values: "dcr", "manual".
+                          Available values: "dcr", "manual".
+                        type: string
+                      clientSecretVersion:
+                        description: (Number)
+                        type: number
+                      config:
+                        description: (Attributes) (see below for nested schema)
+                        properties:
+                          authorizationEndpoint:
+                            description: (String)
+                            type: string
+                          issuer:
+                            description: (String)
+                            type: string
+                          resource:
+                            description: (String)
+                            type: string
+                          revocationEndpoint:
+                            description: (String)
+                            type: string
+                          tokenEndpoint:
+                            description: (String)
+                            type: string
+                        type: object
+                      hasClientSecret:
+                        description: (Boolean)
+                        type: boolean
+                      registrationInfo:
+                        description: (Attributes) (see below for nested schema)
+                        properties:
+                          clientId:
+                            description: (String)
+                            type: string
+                          redirectUris:
+                            description: (List of String)
+                            items:
+                              type: string
+                            type: array
+                          scope:
+                            description: (String)
+                            type: string
+                          tokenEndpointAuthMethod:
+                            description: (String)
+                            type: string
+                        type: object
+                    type: object
+                  authType:
+                    description: |-
+                      (String) Authentication method used to connect to the upstream MCP server.
+                      Available values: "oauth", "bearer", "unauthenticated".
+                      Authentication method used to connect to the upstream MCP server.
+                      Available values: "oauth", "bearer", "unauthenticated".
+                    type: string
+                  authenticationStatus:
+                    description: |-
+                      managed and has no administrative authentication flow.
+                      Available values: "not_required", "required", "connected", "stale", "manual".
+                      Whether administrative authentication is required before capabilities can be synced. Manual OAuth is user-managed and has no administrative authentication flow.
+                      Available values: "not_required", "required", "connected", "stale", "manual".
+                    type: string
+                  createdAt:
+                    description: (String)
+                    type: string
+                  createdBy:
+                    description: (String)
+                    type: string
+                  description:
+                    description: |-
+                      (String) Optional description of the MCP server.
+                      Optional description of the MCP server.
+                    type: string
+                  error:
+                    description: (String)
+                    type: string
+                  errorDetails:
+                    description: (Attributes) (see below for nested schema)
+                    properties:
+                      cause:
+                        description: |-
+                          (String) Underlying error message
+                          Underlying error message
+                        type: string
+                      isUpstream:
+                        description: |-
+                          (Boolean) True = MCP server returned an error. False = couldn't reach the server
+                          True = MCP server returned an error. False = couldn't reach the server
+                        type: boolean
+                      mcpCode:
+                        description: |-
+                          (Number) MCP protocol error code
+                          MCP protocol error code
+                        type: number
+                      retryable:
+                        description: |-
+                          (Boolean) Whether the error is transient and worth retrying
+                          Whether the error is transient and worth retrying
+                        type: boolean
+                      statusCode:
+                        description: |-
+                          (Number) HTTP status code from the server
+                          HTTP status code from the server
+                        type: number
+                    type: object
+                  hostname:
+                    description: |-
+                      (String) URL of the upstream MCP endpoint.
+                      URL of the upstream MCP endpoint.
+                    type: string
+                  id:
+                    description: (String) Unique identifier for the MCP server.
+                    type: string
+                  isSharedOauthCallbackEnabled:
+                    description: |-
+                      user authorization uses the shared Cloudflare callback URL as the 'redirect_uri' instead of the portal callback URL. The default is false. Set 'is_shared_oauth_callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
+                      When true, per-user authorization uses the shared Cloudflare callback URL as the 'redirect_uri' instead of the portal callback URL. The default is false. Set 'is_shared_oauth_callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
+                    type: boolean
+                  lastSuccessfulSync:
+                    description: (String)
+                    type: string
+                  lastSynced:
+                    description: (String)
+                    type: string
+                  modifiedAt:
+                    description: (String)
+                    type: string
+                  modifiedBy:
+                    description: (String)
+                    type: string
+                  name:
+                    description: |-
+                      (String) Display name for the MCP server.
+                      Display name for the MCP server.
+                    type: string
+                  prompts:
+                    description: (List of Map of String)
+                    items:
+                      additionalProperties:
+                        type: string
+                      type: object
+                    type: array
+                  registeredAt:
+                    description: |-
+                      (String) Timestamp of the most recent successful admin OAuth registration.
+                      Timestamp of the most recent successful admin OAuth registration.
+                    type: string
+                  secureWebGateway:
+                    description: |-
+                      (Boolean) Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
+                      Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
+                    type: boolean
+                  status:
+                    description: (String)
+                    type: string
+                  tools:
+                    description: (List of Map of String)
+                    items:
+                      additionalProperties:
+                        type: string
+                      type: object
+                    type: array
+                  updatedPrompts:
+                    description: wide prompt capability overrides. (see below for
+                      nested schema)
+                    items:
+                      properties:
+                        alias:
+                          description: |-
+                            (String) Custom name exposed for the capability.
+                            Custom name exposed for the capability.
+                          type: string
+                        description:
+                          description: |-
+                            (String) Optional description of the MCP server.
+                            Custom description exposed for the capability.
+                          type: string
+                        enabled:
+                          description: |-
+                            (Boolean) Whether the capability is available through the MCP server.
+                            Whether the capability is available through the MCP server.
+                          type: boolean
+                        name:
+                          description: |-
+                            (String) Display name for the MCP server.
+                            Name of the tool or prompt capability to override.
+                          type: string
+                      type: object
+                    type: array
+                  updatedTools:
+                    description: wide tool capability overrides. (see below for nested
+                      schema)
+                    items:
+                      properties:
+                        alias:
+                          description: |-
+                            (String) Custom name exposed for the capability.
+                            Custom name exposed for the capability.
+                          type: string
+                        description:
+                          description: |-
+                            (String) Optional description of the MCP server.
+                            Custom description exposed for the capability.
+                          type: string
+                        enabled:
+                          description: |-
+                            (Boolean) Whether the capability is available through the MCP server.
+                            Whether the capability is available through the MCP server.
+                          type: boolean
+                        name:
+                          description: |-
+                            (String) Display name for the MCP server.
+                            Name of the tool or prompt capability to override.
+                          type: string
+                      type: object
+                    type: array
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

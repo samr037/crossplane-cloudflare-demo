@@ -1,0 +1,13 @@
+# Example managed resource. Non-proxied TXT: no certificate, nothing in CT logs.
+apiVersion: dns.cloudflare.m.crossplane.io/v1alpha1
+kind: DnsRecord
+metadata: { name: gitops-example, namespace: cloudflare }
+spec:
+  forProvider:
+    zoneId: "<ZONE_ID>"   # example.com
+    name: gitops-example.example.com
+    type: TXT
+    content: '"managed-by=gitops"'
+    ttl: 300
+    proxied: false
+  providerConfigRef: { kind: ProviderConfig, name: default }

@@ -1,0 +1,18 @@
+apiVersion: devices.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustDeviceSubnet
+metadata:
+  annotations:
+    meta.upbound.io/example-id: devices/v1alpha1/zerotrustdevicesubnet
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_device_subnet
+  name: example-zero-trust-device-subnet
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    comment: example comment
+    isDefaultNetwork: true
+    name: IPv4 Cloudflare Source IPs
+    network: 100.64.0.0/12

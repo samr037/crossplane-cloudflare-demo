@@ -1,0 +1,18 @@
+apiVersion: workers.cloudflare.m.crossplane.io/v1alpha1
+kind: WorkersKv
+metadata:
+  annotations:
+    meta.upbound.io/example-id: workers/v1alpha1/workerskv
+  labels:
+    testing.upbound.io/example-name: example_workers_kv
+  name: example-workers-kv
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    keyName: My-Key
+    metadata: ${jsonencode({})}
+    namespaceId: 0f2ac74b498b48028cb68387c421e279
+    value: Some Value

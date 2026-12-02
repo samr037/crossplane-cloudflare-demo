@@ -1,0 +1,15 @@
+apiVersion: workers.cloudflare.m.crossplane.io/v1alpha1
+kind: FlagshipApp
+metadata:
+  annotations:
+    meta.upbound.io/example-id: workers/v1alpha1/flagshipapp
+  labels:
+    testing.upbound.io/example-name: example_flagship_app
+  name: example-flagship-app
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    name: x

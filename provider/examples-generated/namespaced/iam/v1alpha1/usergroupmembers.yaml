@@ -1,0 +1,17 @@
+apiVersion: iam.cloudflare.m.crossplane.io/v1alpha1
+kind: UserGroupMembers
+metadata:
+  annotations:
+    meta.upbound.io/example-id: iam/v1alpha1/usergroupmembers
+  labels:
+    testing.upbound.io/example-name: example_user_group_members
+  name: example-user-group-members
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    members:
+    - id: 023e105f4ecef8ad9ca31a8372d0c353
+    userGroupId: 023e105f4ecef8ad9ca31a8372d0c353

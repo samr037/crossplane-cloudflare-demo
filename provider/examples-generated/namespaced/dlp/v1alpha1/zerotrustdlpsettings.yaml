@@ -1,0 +1,19 @@
+apiVersion: dlp.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustDlpSettings
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dlp/v1alpha1/zerotrustdlpsettings
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_dlp_settings
+  name: example-zero-trust-dlp-settings
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    aiContextAnalysis: true
+    ocr: true
+    payloadLogging:
+      maskingLevel: full
+      publicKey: public_key

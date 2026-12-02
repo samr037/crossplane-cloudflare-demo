@@ -1,0 +1,16 @@
+apiVersion: iam.cloudflare.m.crossplane.io/v1alpha1
+kind: ShareRecipient
+metadata:
+  annotations:
+    meta.upbound.io/example-id: iam/v1alpha1/sharerecipient
+  labels:
+    testing.upbound.io/example-name: example_share_recipient
+  name: example-share-recipient
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    recipientAccountId: 023e105f4ecef8ad9ca31a8372d0c353
+    shareId: 3fd85f74b32742f1bff64a85009dda07

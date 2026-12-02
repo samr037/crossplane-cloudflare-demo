@@ -1,0 +1,18 @@
+apiVersion: tls.cloudflare.m.crossplane.io/v1alpha1
+kind: CtAlerting
+metadata:
+  annotations:
+    meta.upbound.io/example-id: tls/v1alpha1/ctalerting
+  labels:
+    testing.upbound.io/example-name: example_ct_alerting
+  name: example-ct-alerting
+  namespace: crossplane-system
+spec:
+  forProvider:
+    emails:
+    - security@example.com
+    - admin@example.com
+    enabled: true
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

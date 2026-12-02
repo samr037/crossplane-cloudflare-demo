@@ -1,0 +1,14 @@
+apiVersion: dns.cloudflare.m.crossplane.io/v1alpha1
+kind: ZoneHold
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dns/v1alpha1/zonehold
+  labels:
+    testing.upbound.io/example-name: example_zone_hold
+  name: example-zone-hold
+  namespace: crossplane-system
+spec:
+  forProvider:
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

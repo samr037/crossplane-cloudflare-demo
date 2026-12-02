@@ -1,0 +1,19 @@
+apiVersion: email.cloudflare.m.crossplane.io/v1alpha1
+kind: EmailSecurityBlockSender
+metadata:
+  annotations:
+    meta.upbound.io/example-id: email/v1alpha1/emailsecurityblocksender
+  labels:
+    testing.upbound.io/example-name: example_email_security_block_sender
+  name: example-email-security-block-sender
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    comments: Block sender with email test@example.com
+    expiresAt: "2027-01-01T00:00:00Z"
+    isRegex: false
+    pattern: test@example.com
+    patternType: EMAIL

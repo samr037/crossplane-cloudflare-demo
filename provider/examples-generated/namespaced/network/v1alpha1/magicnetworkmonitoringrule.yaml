@@ -1,0 +1,25 @@
+apiVersion: network.cloudflare.m.crossplane.io/v1alpha1
+kind: MagicNetworkMonitoringRule
+metadata:
+  annotations:
+    meta.upbound.io/example-id: network/v1alpha1/magicnetworkmonitoringrule
+  labels:
+    testing.upbound.io/example-name: example_magic_network_monitoring_rule
+  name: example-magic-network-monitoring-rule
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    automaticAdvertisement: true
+    bandwidthThreshold: 1000
+    duration: 1m
+    name: my_rule_1
+    packetThreshold: 10000
+    prefixMatch: exact
+    prefixes:
+    - 203.0.113.1/32
+    type: zscore
+    zscoreSensitivity: high
+    zscoreTarget: bits

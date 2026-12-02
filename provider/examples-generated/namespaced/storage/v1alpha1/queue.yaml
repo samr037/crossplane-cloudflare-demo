@@ -1,0 +1,16 @@
+apiVersion: storage.cloudflare.m.crossplane.io/v1alpha1
+kind: Queue
+metadata:
+  annotations:
+    meta.upbound.io/example-id: storage/v1alpha1/queue
+  labels:
+    testing.upbound.io/example-name: example_queue
+  name: example-queue
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    jurisdiction: eu
+    queueName: example-queue

@@ -1,0 +1,27 @@
+# DNS records. proxied: false keeps them grey-cloud: no edge certificate is
+# issued, so nothing appears in Certificate Transparency logs.
+apiVersion: dns.cloudflare.m.crossplane.io/v1alpha1
+kind: DnsRecord
+metadata: { name: demo-a, namespace: cloudflare }
+spec:
+  forProvider:
+    zoneIdRef: { name: example-com }
+    name: demo.example.com
+    type: A
+    content: 192.0.2.10          # TEST-NET-1, documentation range
+    ttl: 300
+    proxied: false
+    # comment: left empty -> "Managed by Crossplane: cloudflare/demo-a"
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: dns.cloudflare.m.crossplane.io/v1alpha1
+kind: DnsRecord
+metadata: { name: demo-txt, namespace: cloudflare }
+spec:
+  forProvider:
+    zoneIdRef: { name: example-com }
+    name: demo.example.com
+    type: TXT
+    content: '"v=demo; owner=gitops"'
+    ttl: 300
+  providerConfigRef: { kind: ProviderConfig, name: default }

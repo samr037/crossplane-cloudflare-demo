@@ -1,0 +1,18 @@
+apiVersion: dns.cloudflare.m.crossplane.io/v1alpha1
+kind: ZoneDnssec
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dns/v1alpha1/zonednssec
+  labels:
+    testing.upbound.io/example-name: example_zone_dnssec
+  name: example-zone-dnssec
+  namespace: crossplane-system
+spec:
+  forProvider:
+    dnssecMultiSigner: false
+    dnssecPresigned: true
+    dnssecUseNsec3: false
+    status: active
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

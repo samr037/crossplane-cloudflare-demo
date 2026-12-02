@@ -1,0 +1,16 @@
+apiVersion: performance.cloudflare.m.crossplane.io/v1alpha1
+kind: NelSetting
+metadata:
+  annotations:
+    meta.upbound.io/example-id: performance/v1alpha1/nelsetting
+  labels:
+    testing.upbound.io/example-name: example_nel_setting
+  name: example-nel-setting
+  namespace: crossplane-system
+spec:
+  forProvider:
+    value:
+      enabled: false
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

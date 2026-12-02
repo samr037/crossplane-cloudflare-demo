@@ -1,0 +1,18 @@
+apiVersion: iam.cloudflare.m.crossplane.io/v1alpha1
+kind: AccountMember
+metadata:
+  annotations:
+    meta.upbound.io/example-id: iam/v1alpha1/accountmember
+  labels:
+    testing.upbound.io/example-name: example_account_member
+  name: example-account-member
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    email: user@example.com
+    roles:
+    - 3536bcfad5faccb999b47003c79917fb
+    status: accepted

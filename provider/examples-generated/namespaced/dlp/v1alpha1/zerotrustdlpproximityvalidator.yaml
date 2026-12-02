@@ -1,0 +1,18 @@
+apiVersion: dlp.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustDlpProximityValidator
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dlp/v1alpha1/zerotrustdlpproximityvalidator
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_dlp_proximity_validator
+  name: example-zero-trust-dlp-proximity-validator
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    name: HIPAA context words
+    words:
+    - weight: strong
+      word: social security number

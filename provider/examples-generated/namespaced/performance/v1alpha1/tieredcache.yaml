@@ -1,0 +1,15 @@
+apiVersion: performance.cloudflare.m.crossplane.io/v1alpha1
+kind: TieredCache
+metadata:
+  annotations:
+    meta.upbound.io/example-id: performance/v1alpha1/tieredcache
+  labels:
+    testing.upbound.io/example-name: example_tiered_cache
+  name: example-tiered-cache
+  namespace: crossplane-system
+spec:
+  forProvider:
+    value: "on"
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

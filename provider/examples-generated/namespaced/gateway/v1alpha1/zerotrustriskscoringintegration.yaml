@@ -1,0 +1,17 @@
+apiVersion: gateway.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustRiskScoringIntegration
+metadata:
+  annotations:
+    meta.upbound.io/example-id: gateway/v1alpha1/zerotrustriskscoringintegration
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_risk_scoring_integration
+  name: example-zero-trust-risk-scoring-integration
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    integrationType: Okta
+    referenceId: reference_id
+    tenantUrl: https://example.com

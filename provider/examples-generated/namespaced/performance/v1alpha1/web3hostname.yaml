@@ -1,0 +1,18 @@
+apiVersion: performance.cloudflare.m.crossplane.io/v1alpha1
+kind: Web3Hostname
+metadata:
+  annotations:
+    meta.upbound.io/example-id: performance/v1alpha1/web3hostname
+  labels:
+    testing.upbound.io/example-name: example_web3_hostname
+  name: example-web3-hostname
+  namespace: crossplane-system
+spec:
+  forProvider:
+    description: This is my IPFS gateway.
+    dnslink: /ipns/onboarding.ipfs.cloudflare.com
+    name: gateway.example.com
+    target: ipfs
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

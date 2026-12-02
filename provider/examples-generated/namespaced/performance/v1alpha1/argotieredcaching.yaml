@@ -1,0 +1,15 @@
+apiVersion: performance.cloudflare.m.crossplane.io/v1alpha1
+kind: ArgoTieredCaching
+metadata:
+  annotations:
+    meta.upbound.io/example-id: performance/v1alpha1/argotieredcaching
+  labels:
+    testing.upbound.io/example-name: example_argo_tiered_caching
+  name: example-argo-tiered-caching
+  namespace: crossplane-system
+spec:
+  forProvider:
+    value: "on"
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

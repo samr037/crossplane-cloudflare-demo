@@ -1,0 +1,32 @@
+# API keys. They use separate identities: Cloudflare forbids a token created
+# by another token from managing tokens. The token value lands in the
+# connection secret, never in the YAML.
+apiVersion: iam.cloudflare.m.crossplane.io/v1alpha1
+kind: ApiToken
+metadata: { name: demo-dns-read, namespace: cloudflare }
+spec:
+  forProvider:
+    name: demo-dns-read
+    policies:
+    - effect: allow
+      permissionGroups:
+      - id: 82e64a83756745bbbb1c9c2701bf816b      # "DNS Read"
+      # compact JSON: {"<resource>":"*"}
+      resources: '{"com.cloudflare.api.account.zone.<ZONE_ID>":"*"}'
+  writeConnectionSecretToRef: { name: demo-dns-read-token }
+  providerConfigRef: { kind: ProviderConfig, name: iam }
+---
+apiVersion: iam.cloudflare.m.crossplane.io/v1alpha1
+kind: AccountToken
+metadata: { name: demo-account-dns-read, namespace: cloudflare }
+spec:
+  forProvider:
+    accountIdRef: { name: main }
+    name: demo-account-dns-read
+    policies:
+    - effect: allow
+      permissionGroups:
+      - id: 82e64a83756745bbbb1c9c2701bf816b
+      resources: '{"com.cloudflare.api.account.zone.<ZONE_ID>":"*"}'
+  writeConnectionSecretToRef: { name: demo-account-dns-read-token }
+  providerConfigRef: { kind: ProviderConfig, name: account-tokens }

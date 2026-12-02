@@ -1,0 +1,15 @@
+apiVersion: performance.cloudflare.m.crossplane.io/v1alpha1
+kind: ZoneCacheReserve
+metadata:
+  annotations:
+    meta.upbound.io/example-id: performance/v1alpha1/zonecachereserve
+  labels:
+    testing.upbound.io/example-name: example_zone_cache_reserve
+  name: example-zone-cache-reserve
+  namespace: crossplane-system
+spec:
+  forProvider:
+    value: "on"
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

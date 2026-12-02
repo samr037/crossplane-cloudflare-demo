@@ -1,0 +1,17 @@
+apiVersion: workers.cloudflare.m.crossplane.io/v1alpha1
+kind: WorkersScriptSubdomain
+metadata:
+  annotations:
+    meta.upbound.io/example-id: workers/v1alpha1/workersscriptsubdomain
+  labels:
+    testing.upbound.io/example-name: example_workers_script_subdomain
+  name: example-workers-script-subdomain
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    enabled: true
+    previewsEnabled: false
+    scriptName: this-is_my_script-01

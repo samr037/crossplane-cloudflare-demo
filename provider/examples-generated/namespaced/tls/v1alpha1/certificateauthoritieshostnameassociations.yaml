@@ -1,0 +1,17 @@
+apiVersion: tls.cloudflare.m.crossplane.io/v1alpha1
+kind: CertificateAuthoritiesHostnameAssociations
+metadata:
+  annotations:
+    meta.upbound.io/example-id: tls/v1alpha1/certificateauthoritieshostnameassociations
+  labels:
+    testing.upbound.io/example-name: example_certificate_authorities_hostname_associations
+  name: example-certificate-authorities-hostname-associations
+  namespace: crossplane-system
+spec:
+  forProvider:
+    hostnames:
+    - api.example.com
+    mtlsCertificateId: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

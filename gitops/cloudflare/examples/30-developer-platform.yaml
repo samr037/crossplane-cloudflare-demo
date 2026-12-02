@@ -1,0 +1,38 @@
+# Workers script with KV, D1 and a queue. No route and no custom domain:
+# nothing is exposed and no certificate is issued.
+apiVersion: workers.cloudflare.m.crossplane.io/v1alpha1
+kind: WorkersKvNamespace
+metadata: { name: demo-kv, namespace: cloudflare }
+spec:
+  forProvider: { accountIdRef: { name: main }, title: demo-kv }
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: storage.cloudflare.m.crossplane.io/v1alpha1
+kind: D1Database
+metadata: { name: demo-d1, namespace: cloudflare }
+spec:
+  forProvider: { accountIdRef: { name: main }, name: demo-d1 }
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: storage.cloudflare.m.crossplane.io/v1alpha1
+kind: Queue
+metadata: { name: demo-queue, namespace: cloudflare }
+spec:
+  forProvider: { accountIdRef: { name: main }, queueName: demo-queue }
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: workers.cloudflare.m.crossplane.io/v1alpha1
+kind: WorkersScript
+metadata: { name: demo-worker, namespace: cloudflare }
+spec:
+  forProvider:
+    accountIdRef: { name: main }
+    scriptName: demo-worker
+    mainModule: worker.js
+    content: |
+      export default {
+        async fetch(request, env) {
+          return new Response("hello from a Worker managed by Crossplane");
+        },
+      };
+  providerConfigRef: { kind: ProviderConfig, name: default }

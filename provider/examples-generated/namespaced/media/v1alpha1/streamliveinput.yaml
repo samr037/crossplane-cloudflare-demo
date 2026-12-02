@@ -1,0 +1,29 @@
+apiVersion: media.cloudflare.m.crossplane.io/v1alpha1
+kind: StreamLiveInput
+metadata:
+  annotations:
+    meta.upbound.io/example-id: media/v1alpha1/streamliveinput
+  labels:
+    testing.upbound.io/example-name: example_stream_live_input
+  name: example-stream-live-input
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    defaultCreator: defaultCreator
+    deleteRecordingAfterDays: 45
+    enabled: true
+    meta: |-
+      ${jsonencode({
+          name = "test stream 1"
+        })}
+    preferLowLatency: true
+    recording:
+      allowedOrigins:
+      - example.com
+      hideLiveViewerCount: false
+      mode: "off"
+      requireSignedUrls: false
+      timeoutSeconds: 0

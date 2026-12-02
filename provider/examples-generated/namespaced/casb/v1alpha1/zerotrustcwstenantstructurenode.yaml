@@ -1,0 +1,19 @@
+apiVersion: casb.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustCwsTenantStructureNode
+metadata:
+  annotations:
+    meta.upbound.io/example-id: casb/v1alpha1/zerotrustcwstenantstructurenode
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_cws_tenant_structure_node
+  name: example-zero-trust-cws-tenant-structure-node
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    name: name
+    nativeId: x
+    nodeKind: x
+    parent: parent
+    structureId: 182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e

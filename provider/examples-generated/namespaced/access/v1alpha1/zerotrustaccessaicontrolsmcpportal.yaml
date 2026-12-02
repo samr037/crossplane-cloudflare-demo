@@ -1,0 +1,34 @@
+apiVersion: access.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustAccessAiControlsMcpPortal
+metadata:
+  annotations:
+    meta.upbound.io/example-id: access/v1alpha1/zerotrustaccessaicontrolsmcpportal
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_access_ai_controls_mcp_portal
+  name: example-zero-trust-access-ai-controls-mcp-portal
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    allowCodeMode: true
+    codeMode: opt_in
+    description: This is my custom MCP Portal
+    hostname: example.com
+    name: My MCP Portal
+    secureWebGateway: false
+    servers:
+    - defaultDisabled: true
+      onBehalf: true
+      serverId: my-mcp-server
+      updatedPrompts:
+      - alias: my-custom-alias
+        description: description
+        enabled: true
+        name: name
+      updatedTools:
+      - alias: my-custom-alias
+        description: description
+        enabled: true
+        name: name

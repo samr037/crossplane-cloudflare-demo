@@ -1,0 +1,40 @@
+# Zone WAF custom rule, an account IP list and a Turnstile widget.
+apiVersion: security.cloudflare.m.crossplane.io/v1alpha1
+kind: Ruleset
+metadata: { name: demo-waf, namespace: cloudflare }
+spec:
+  forProvider:
+    zoneIdRef: { name: example-com }
+    kind: zone
+    name: demo custom rules
+    phase: http_request_firewall_custom   # one entrypoint per zone and phase
+    rules:
+    - description: block admin paths except from the office list
+      action: block
+      enabled: true
+      expression: '(http.request.uri.path wildcard "/admin*" and not ip.src in $demo_office)'
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: security.cloudflare.m.crossplane.io/v1alpha1
+kind: RuleList
+metadata: { name: demo-office, namespace: cloudflare }
+spec:
+  forProvider:
+    accountIdRef: { name: main }
+    name: demo_office              # referenced as $demo_office in rule expressions
+    kind: ip
+    items:
+    - { ip: 192.0.2.0/24, comment: office }
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: security.cloudflare.m.crossplane.io/v1alpha1
+kind: TurnstileWidget
+metadata: { name: demo-turnstile, namespace: cloudflare }
+spec:
+  forProvider:
+    accountIdRef: { name: main }
+    name: demo contact form
+    domains: [example.com]
+    mode: managed
+  writeConnectionSecretToRef: { name: demo-turnstile }   # site key + secret
+  providerConfigRef: { kind: ProviderConfig, name: default }

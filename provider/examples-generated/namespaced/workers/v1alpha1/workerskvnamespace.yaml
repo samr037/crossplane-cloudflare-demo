@@ -1,0 +1,17 @@
+apiVersion: workers.cloudflare.m.crossplane.io/v1alpha1
+kind: WorkersKvNamespace
+metadata:
+  annotations:
+    meta.upbound.io/example-id: workers/v1alpha1/workerskvnamespace
+  labels:
+    testing.upbound.io/example-name: example_workers_kv_namespace
+  name: example-workers-kv-namespace
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    jurisdiction: eu
+    mode: instant
+    title: My Own Namespace

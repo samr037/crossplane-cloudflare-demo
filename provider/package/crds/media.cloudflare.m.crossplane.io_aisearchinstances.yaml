@@ -1,0 +1,1321 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: aisearchinstances.media.cloudflare.m.crossplane.io
+spec:
+  group: media.cloudflare.m.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - cloudflare
+    kind: AiSearchInstance
+    listKind: AiSearchInstanceList
+    plural: aisearchinstances
+    singular: aisearchinstance
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: AiSearchInstance is the Schema for the AiSearchInstances API.
+          <no value>
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: AiSearchInstanceSpec defines the desired state of AiSearchInstance
+            properties:
+              forProvider:
+                properties:
+                  accountId:
+                    type: string
+                  accountIdRef:
+                    description: Reference to a Account in iam to populate accountId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  accountIdSelector:
+                    description: Selector for a Account in iam to populate accountId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  aiGatewayId:
+                    type: string
+                  aisearchModel:
+                    description: A Workers AI model ID or an AI Gateway model ID compatible
+                      with the OpenAI Chat Completions API. An empty string uses the
+                      configured or default model.
+                    type: string
+                  cache:
+                    type: boolean
+                  cacheThreshold:
+                    description: 'Available values: "super_strict_match", "close_enough",
+                      "flexible_friend", "anything_goes".'
+                    type: string
+                  cacheTtl:
+                    description: |-
+                      Cache entry TTL in seconds. Allowed values: 600 (10min), 1800 (30min), 3600 (1h), 7200 (2h), 21600 (6h), 43200 (12h), 86400 (24h), 172800 (48h), 259200 (72h), 518400 (6d).
+                      Available values: 600, 1800, 3600, 7200, 21600, 43200, 86400, 172800, 259200, 518400.
+                    type: number
+                  chunk:
+                    type: boolean
+                  chunkOverlap:
+                    type: number
+                  chunkSize:
+                    type: number
+                  customMetadata:
+                    items:
+                      properties:
+                        dataType:
+                          description: 'Available values: "text", "number", "boolean",
+                            "datetime".'
+                          type: string
+                        fieldName:
+                          type: string
+                      type: object
+                    type: array
+                  embeddingModel:
+                    type: string
+                  fusionMethod:
+                    description: 'Available values: "max", "rrf".'
+                    type: string
+                  hybridSearchEnabled:
+                    description: Deprecated — use index_method instead. Defaults to
+                      true for new instances; set false to create a vector-only instance.
+                    type: boolean
+                  indexMethod:
+                    properties:
+                      keyword:
+                        description: Enable keyword (BM25) storage backend.
+                        type: boolean
+                      vector:
+                        description: Enable vector (embedding) storage backend.
+                        type: boolean
+                    type: object
+                  indexingOptions:
+                    properties:
+                      keywordTokenizer:
+                        description: |-
+                          Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+                          Available values: "porter", "trigram".
+                        type: string
+                      useOcr:
+                        description: Enables OCR ingestion for PDFs and images. Changing
+                          this triggers a full re-index. Defaults to false.
+                        type: boolean
+                    type: object
+                  maxNumResults:
+                    type: number
+                  metadata:
+                    properties:
+                      createdFromAisearchWizard:
+                        type: boolean
+                      createdFromEmdashPlugin:
+                        properties:
+                          type:
+                            description: 'Available values: "native", "rest".'
+                            type: string
+                          version:
+                            type: string
+                        type: object
+                      workerDomain:
+                        type: string
+                    type: object
+                  namespace:
+                    type: string
+                  paused:
+                    type: boolean
+                  publicEndpointParams:
+                    properties:
+                      authorizedHosts:
+                        items:
+                          type: string
+                        type: array
+                      chatCompletionsEndpoint:
+                        properties:
+                          disabled:
+                            description: Disable chat completions endpoint for this
+                              public endpoint.
+                            type: boolean
+                        type: object
+                      customDomains:
+                        description: Custom domain hostnames that alias this public
+                          endpoint. GET and create responses return the current set;
+                          on update (PUT) this field is only echoed back when supplied
+                          in the request body, otherwise it is null (omit it to leave
+                          domains unchanged).
+                        items:
+                          type: string
+                        type: array
+                      defaultDomainEnabled:
+                        description: When false, the instance is reachable only via
+                          a registered custom domain and the default <public_endpoint_id>.search.ai.cloudflare.com
+                          host returns 404. Requires at least one custom domain. Defaults
+                          to true. public_endpoint_params is replaced wholesale on
+                          update, so resend default_domain_enabled on every update
+                          to keep the default host off — omitting it resets to true.
+                        type: boolean
+                      enabled:
+                        type: boolean
+                      mcp:
+                        properties:
+                          description:
+                            type: string
+                          disabled:
+                            description: Disable MCP endpoint for this public endpoint.
+                            type: boolean
+                        type: object
+                      rateLimit:
+                        properties:
+                          periodMs:
+                            type: number
+                          requests:
+                            type: number
+                          technique:
+                            description: 'Available values: "fixed", "sliding".'
+                            type: string
+                        type: object
+                      searchEndpoint:
+                        properties:
+                          disabled:
+                            description: Disable search endpoint for this public endpoint.
+                            type: boolean
+                        type: object
+                    type: object
+                  reranking:
+                    type: boolean
+                  rerankingModel:
+                    type: string
+                  retrievalOptions:
+                    properties:
+                      boostBy:
+                        items:
+                          properties:
+                            direction:
+                              description: |-
+                                Boost direction. 'desc' = higher values rank higher (e.g. newer timestamps). 'asc' = lower values rank higher. 'exists' = boost chunks that have the field. 'not_exists' = boost chunks that lack the field. Optional — defaults to 'asc' for numeric/datetime fields, 'exists' for text/boolean fields.
+                                Available values: "asc", "desc", "exists", "not_exists".
+                              type: string
+                            field:
+                              description: Metadata field name to boost by. Use 'timestamp'
+                                for document freshness, or any custom_metadata field.
+                                Numeric and datetime fields support all four directions
+                                (asc, desc, exists, not_exists); text/boolean fields
+                                only support exists/not_exists.
+                              type: string
+                          type: object
+                        type: array
+                      keywordMatchMode:
+                        description: |-
+                          Controls which documents become candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term and ranks results according to BM25 relevance. When omitted on an update, the existing stored value stays unchanged; when never set, search falls back to 'and'.
+                          Available values: "and", "or".
+                        type: string
+                    type: object
+                  rewriteModel:
+                    description: A Workers AI model ID or an AI Gateway model ID compatible
+                      with the OpenAI Chat Completions API. An empty string uses the
+                      configured or default model.
+                    type: string
+                  rewriteQuery:
+                    type: boolean
+                  scoreThreshold:
+                    description: Minimum similarity score a chunk must reach to be
+                      returned. Defaults to 0.4.
+                    type: number
+                  source:
+                    type: string
+                  sourceParams:
+                    properties:
+                      excludeItems:
+                        description: 'List of path patterns to exclude. Uses micromatch
+                          glob syntax: * matches within a path segment, ** matches
+                          across path segments (e.g., /admin/** matches /admin/users
+                          and /admin/settings/advanced). Most accounts have a limit
+                          of 10 rules; contact support to raise it.'
+                        items:
+                          type: string
+                        type: array
+                      includeItems:
+                        description: 'List of path patterns to include. Uses micromatch
+                          glob syntax: * matches within a path segment, ** matches
+                          across path segments (e.g., /blog/** matches /blog/post
+                          and /blog/2024/post). Most accounts have a limit of 10 rules;
+                          contact support to raise it.'
+                        items:
+                          type: string
+                        type: array
+                      prefix:
+                        type: string
+                      r2Jurisdiction:
+                        type: string
+                      webCrawler:
+                        properties:
+                          discoverOptions:
+                            properties:
+                              depth:
+                                description: Maximum link-follow depth from the seed
+                                  URL.
+                                type: number
+                              includeExternalLinks:
+                                description: Follow links that point outside the source
+                                  domain. Must stay `false` because discover crawls
+                                  only cover the zone you own.
+                                type: boolean
+                              includeSubdomains:
+                                description: Follow links to subdomains of the source
+                                  host.
+                                type: boolean
+                              limit:
+                                description: Maximum number of pages to crawl (1-100000).
+                                type: number
+                              maxAge:
+                                description: Maximum content age in seconds to accept
+                                  (0–604800).
+                                type: number
+                              source:
+                                description: |-
+                                  Where the crawler looks for URLs: 'sitemaps' reads sitemap XML only, 'links' follows page links only, 'all' does both.
+                                  Available values: "all", "sitemaps", "links".
+                                type: string
+                            type: object
+                          parseOptions:
+                            properties:
+                              contentSelector:
+                                items:
+                                  properties:
+                                    path:
+                                      description: 'Glob pattern to match against
+                                        the page URL path. Uses standard glob syntax:
+                                        * matches within a segment, ** crosses directories.'
+                                      type: string
+                                    selector:
+                                      description: 'CSS selector to extract content
+                                        from pages matching the path pattern. Disallowed
+                                        characters: ;, `, $, {, }, \. Must target
+                                        a single element; if multiple elements match,
+                                        the crawler ignores the selector and uses
+                                        the full page.'
+                                      type: string
+                                  type: object
+                                type: array
+                              includeHeaders:
+                                additionalProperties:
+                                  type: string
+                                description: Up to 5 custom HTTP headers sent with
+                                  each crawl request. Names must use RFC-7230 token
+                                  characters, excluding spaces, colons, and control
+                                  characters. Values must use HTAB and printable ASCII
+                                  only, excluding CR and LF.
+                                type: object
+                                x-kubernetes-map-type: granular
+                              includeImages:
+                                type: boolean
+                              specificSitemaps:
+                                description: List of specific sitemap URLs to use
+                                  for crawling. Only valid when parse_type is 'sitemap'.
+                                items:
+                                  type: string
+                                type: array
+                              useBrowserRendering:
+                                type: boolean
+                            type: object
+                          parseType:
+                            description: |-
+                              How the crawler finds URLs. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to belong to a Verified zone on this account.
+                              Available values: "sitemap", "discover".
+                            type: string
+                        type: object
+                    type: object
+                  summarization:
+                    type: boolean
+                  summarizationModel:
+                    type: string
+                  syncInterval:
+                    description: |-
+                      Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800 (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h). Defaults to 86400 (24h).
+                      Available values: 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400.
+                    type: number
+                  systemPromptAisearch:
+                    type: string
+                  systemPromptIndexSummarization:
+                    type: string
+                  systemPromptRewriteQuery:
+                    type: string
+                  tokenId:
+                    type: string
+                  type:
+                    description: |-
+                      Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer web-crawler and existing R2 bucket names infer r2. A missing or blank source without a type uses managed upload-only storage.
+                      Available values: "r2", "web-crawler".
+                    type: string
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  accountId:
+                    type: string
+                  accountIdRef:
+                    description: Reference to a Account in iam to populate accountId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  accountIdSelector:
+                    description: Selector for a Account in iam to populate accountId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  aiGatewayId:
+                    type: string
+                  aisearchModel:
+                    description: A Workers AI model ID or an AI Gateway model ID compatible
+                      with the OpenAI Chat Completions API. An empty string uses the
+                      configured or default model.
+                    type: string
+                  cache:
+                    type: boolean
+                  cacheThreshold:
+                    description: 'Available values: "super_strict_match", "close_enough",
+                      "flexible_friend", "anything_goes".'
+                    type: string
+                  cacheTtl:
+                    description: |-
+                      Cache entry TTL in seconds. Allowed values: 600 (10min), 1800 (30min), 3600 (1h), 7200 (2h), 21600 (6h), 43200 (12h), 86400 (24h), 172800 (48h), 259200 (72h), 518400 (6d).
+                      Available values: 600, 1800, 3600, 7200, 21600, 43200, 86400, 172800, 259200, 518400.
+                    type: number
+                  chunk:
+                    type: boolean
+                  chunkOverlap:
+                    type: number
+                  chunkSize:
+                    type: number
+                  customMetadata:
+                    items:
+                      properties:
+                        dataType:
+                          description: 'Available values: "text", "number", "boolean",
+                            "datetime".'
+                          type: string
+                        fieldName:
+                          type: string
+                      type: object
+                    type: array
+                  embeddingModel:
+                    type: string
+                  fusionMethod:
+                    description: 'Available values: "max", "rrf".'
+                    type: string
+                  hybridSearchEnabled:
+                    description: Deprecated — use index_method instead. Defaults to
+                      true for new instances; set false to create a vector-only instance.
+                    type: boolean
+                  indexMethod:
+                    properties:
+                      keyword:
+                        description: Enable keyword (BM25) storage backend.
+                        type: boolean
+                      vector:
+                        description: Enable vector (embedding) storage backend.
+                        type: boolean
+                    type: object
+                  indexingOptions:
+                    properties:
+                      keywordTokenizer:
+                        description: |-
+                          Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+                          Available values: "porter", "trigram".
+                        type: string
+                      useOcr:
+                        description: Enables OCR ingestion for PDFs and images. Changing
+                          this triggers a full re-index. Defaults to false.
+                        type: boolean
+                    type: object
+                  maxNumResults:
+                    type: number
+                  metadata:
+                    properties:
+                      createdFromAisearchWizard:
+                        type: boolean
+                      createdFromEmdashPlugin:
+                        properties:
+                          type:
+                            description: 'Available values: "native", "rest".'
+                            type: string
+                          version:
+                            type: string
+                        type: object
+                      workerDomain:
+                        type: string
+                    type: object
+                  namespace:
+                    type: string
+                  paused:
+                    type: boolean
+                  publicEndpointParams:
+                    properties:
+                      authorizedHosts:
+                        items:
+                          type: string
+                        type: array
+                      chatCompletionsEndpoint:
+                        properties:
+                          disabled:
+                            description: Disable chat completions endpoint for this
+                              public endpoint.
+                            type: boolean
+                        type: object
+                      customDomains:
+                        description: Custom domain hostnames that alias this public
+                          endpoint. GET and create responses return the current set;
+                          on update (PUT) this field is only echoed back when supplied
+                          in the request body, otherwise it is null (omit it to leave
+                          domains unchanged).
+                        items:
+                          type: string
+                        type: array
+                      defaultDomainEnabled:
+                        description: When false, the instance is reachable only via
+                          a registered custom domain and the default <public_endpoint_id>.search.ai.cloudflare.com
+                          host returns 404. Requires at least one custom domain. Defaults
+                          to true. public_endpoint_params is replaced wholesale on
+                          update, so resend default_domain_enabled on every update
+                          to keep the default host off — omitting it resets to true.
+                        type: boolean
+                      enabled:
+                        type: boolean
+                      mcp:
+                        properties:
+                          description:
+                            type: string
+                          disabled:
+                            description: Disable MCP endpoint for this public endpoint.
+                            type: boolean
+                        type: object
+                      rateLimit:
+                        properties:
+                          periodMs:
+                            type: number
+                          requests:
+                            type: number
+                          technique:
+                            description: 'Available values: "fixed", "sliding".'
+                            type: string
+                        type: object
+                      searchEndpoint:
+                        properties:
+                          disabled:
+                            description: Disable search endpoint for this public endpoint.
+                            type: boolean
+                        type: object
+                    type: object
+                  reranking:
+                    type: boolean
+                  rerankingModel:
+                    type: string
+                  retrievalOptions:
+                    properties:
+                      boostBy:
+                        items:
+                          properties:
+                            direction:
+                              description: |-
+                                Boost direction. 'desc' = higher values rank higher (e.g. newer timestamps). 'asc' = lower values rank higher. 'exists' = boost chunks that have the field. 'not_exists' = boost chunks that lack the field. Optional — defaults to 'asc' for numeric/datetime fields, 'exists' for text/boolean fields.
+                                Available values: "asc", "desc", "exists", "not_exists".
+                              type: string
+                            field:
+                              description: Metadata field name to boost by. Use 'timestamp'
+                                for document freshness, or any custom_metadata field.
+                                Numeric and datetime fields support all four directions
+                                (asc, desc, exists, not_exists); text/boolean fields
+                                only support exists/not_exists.
+                              type: string
+                          type: object
+                        type: array
+                      keywordMatchMode:
+                        description: |-
+                          Controls which documents become candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term and ranks results according to BM25 relevance. When omitted on an update, the existing stored value stays unchanged; when never set, search falls back to 'and'.
+                          Available values: "and", "or".
+                        type: string
+                    type: object
+                  rewriteModel:
+                    description: A Workers AI model ID or an AI Gateway model ID compatible
+                      with the OpenAI Chat Completions API. An empty string uses the
+                      configured or default model.
+                    type: string
+                  rewriteQuery:
+                    type: boolean
+                  scoreThreshold:
+                    description: Minimum similarity score a chunk must reach to be
+                      returned. Defaults to 0.4.
+                    type: number
+                  source:
+                    type: string
+                  sourceParams:
+                    properties:
+                      excludeItems:
+                        description: 'List of path patterns to exclude. Uses micromatch
+                          glob syntax: * matches within a path segment, ** matches
+                          across path segments (e.g., /admin/** matches /admin/users
+                          and /admin/settings/advanced). Most accounts have a limit
+                          of 10 rules; contact support to raise it.'
+                        items:
+                          type: string
+                        type: array
+                      includeItems:
+                        description: 'List of path patterns to include. Uses micromatch
+                          glob syntax: * matches within a path segment, ** matches
+                          across path segments (e.g., /blog/** matches /blog/post
+                          and /blog/2024/post). Most accounts have a limit of 10 rules;
+                          contact support to raise it.'
+                        items:
+                          type: string
+                        type: array
+                      prefix:
+                        type: string
+                      r2Jurisdiction:
+                        type: string
+                      webCrawler:
+                        properties:
+                          discoverOptions:
+                            properties:
+                              depth:
+                                description: Maximum link-follow depth from the seed
+                                  URL.
+                                type: number
+                              includeExternalLinks:
+                                description: Follow links that point outside the source
+                                  domain. Must stay `false` because discover crawls
+                                  only cover the zone you own.
+                                type: boolean
+                              includeSubdomains:
+                                description: Follow links to subdomains of the source
+                                  host.
+                                type: boolean
+                              limit:
+                                description: Maximum number of pages to crawl (1-100000).
+                                type: number
+                              maxAge:
+                                description: Maximum content age in seconds to accept
+                                  (0–604800).
+                                type: number
+                              source:
+                                description: |-
+                                  Where the crawler looks for URLs: 'sitemaps' reads sitemap XML only, 'links' follows page links only, 'all' does both.
+                                  Available values: "all", "sitemaps", "links".
+                                type: string
+                            type: object
+                          parseOptions:
+                            properties:
+                              contentSelector:
+                                items:
+                                  properties:
+                                    path:
+                                      description: 'Glob pattern to match against
+                                        the page URL path. Uses standard glob syntax:
+                                        * matches within a segment, ** crosses directories.'
+                                      type: string
+                                    selector:
+                                      description: 'CSS selector to extract content
+                                        from pages matching the path pattern. Disallowed
+                                        characters: ;, `, $, {, }, \. Must target
+                                        a single element; if multiple elements match,
+                                        the crawler ignores the selector and uses
+                                        the full page.'
+                                      type: string
+                                  type: object
+                                type: array
+                              includeHeaders:
+                                additionalProperties:
+                                  type: string
+                                description: Up to 5 custom HTTP headers sent with
+                                  each crawl request. Names must use RFC-7230 token
+                                  characters, excluding spaces, colons, and control
+                                  characters. Values must use HTAB and printable ASCII
+                                  only, excluding CR and LF.
+                                type: object
+                                x-kubernetes-map-type: granular
+                              includeImages:
+                                type: boolean
+                              specificSitemaps:
+                                description: List of specific sitemap URLs to use
+                                  for crawling. Only valid when parse_type is 'sitemap'.
+                                items:
+                                  type: string
+                                type: array
+                              useBrowserRendering:
+                                type: boolean
+                            type: object
+                          parseType:
+                            description: |-
+                              How the crawler finds URLs. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to belong to a Verified zone on this account.
+                              Available values: "sitemap", "discover".
+                            type: string
+                        type: object
+                    type: object
+                  summarization:
+                    type: boolean
+                  summarizationModel:
+                    type: string
+                  syncInterval:
+                    description: |-
+                      Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800 (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h). Defaults to 86400 (24h).
+                      Available values: 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400.
+                    type: number
+                  systemPromptAisearch:
+                    type: string
+                  systemPromptIndexSummarization:
+                    type: string
+                  systemPromptRewriteQuery:
+                    type: string
+                  tokenId:
+                    type: string
+                  type:
+                    description: |-
+                      Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer web-crawler and existing R2 bucket names infer r2. A missing or blank source without a type uses managed upload-only storage.
+                      Available values: "r2", "web-crawler".
+                    type: string
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  kind: ClusterProviderConfig
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  kind:
+                    description: Kind of the referenced object.
+                    type: string
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                required:
+                - kind
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - forProvider
+            type: object
+          status:
+            description: AiSearchInstanceStatus defines the observed state of AiSearchInstance.
+            properties:
+              atProvider:
+                properties:
+                  accountId:
+                    type: string
+                  aiGatewayId:
+                    type: string
+                  aisearchModel:
+                    description: A Workers AI model ID or an AI Gateway model ID compatible
+                      with the OpenAI Chat Completions API. An empty string uses the
+                      configured or default model.
+                    type: string
+                  cache:
+                    type: boolean
+                  cacheThreshold:
+                    description: 'Available values: "super_strict_match", "close_enough",
+                      "flexible_friend", "anything_goes".'
+                    type: string
+                  cacheTtl:
+                    description: |-
+                      Cache entry TTL in seconds. Allowed values: 600 (10min), 1800 (30min), 3600 (1h), 7200 (2h), 21600 (6h), 43200 (12h), 86400 (24h), 172800 (48h), 259200 (72h), 518400 (6d).
+                      Available values: 600, 1800, 3600, 7200, 21600, 43200, 86400, 172800, 259200, 518400.
+                    type: number
+                  chunk:
+                    type: boolean
+                  chunkOverlap:
+                    type: number
+                  chunkSize:
+                    type: number
+                  createdAt:
+                    type: string
+                  createdBy:
+                    type: string
+                  customMetadata:
+                    items:
+                      properties:
+                        dataType:
+                          description: 'Available values: "text", "number", "boolean",
+                            "datetime".'
+                          type: string
+                        fieldName:
+                          type: string
+                      type: object
+                    type: array
+                  embeddingModel:
+                    type: string
+                  enable:
+                    type: boolean
+                  engineVersion:
+                    type: number
+                  fusionMethod:
+                    description: 'Available values: "max", "rrf".'
+                    type: string
+                  hybridSearchEnabled:
+                    description: Deprecated — use index_method instead. Defaults to
+                      true for new instances; set false to create a vector-only instance.
+                    type: boolean
+                  id:
+                    type: string
+                  indexMethod:
+                    properties:
+                      keyword:
+                        description: Enable keyword (BM25) storage backend.
+                        type: boolean
+                      vector:
+                        description: Enable vector (embedding) storage backend.
+                        type: boolean
+                    type: object
+                  indexingOptions:
+                    properties:
+                      keywordTokenizer:
+                        description: |-
+                          Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+                          Available values: "porter", "trigram".
+                        type: string
+                      useOcr:
+                        description: Enables OCR ingestion for PDFs and images. Changing
+                          this triggers a full re-index. Defaults to false.
+                        type: boolean
+                    type: object
+                  lastActivity:
+                    type: string
+                  maxNumResults:
+                    type: number
+                  metadata:
+                    properties:
+                      createdFromAisearchWizard:
+                        type: boolean
+                      createdFromEmdashPlugin:
+                        properties:
+                          type:
+                            description: 'Available values: "native", "rest".'
+                            type: string
+                          version:
+                            type: string
+                        type: object
+                      workerDomain:
+                        type: string
+                    type: object
+                  modifiedAt:
+                    type: string
+                  modifiedBy:
+                    type: string
+                  namespace:
+                    type: string
+                  paused:
+                    type: boolean
+                  publicEndpointId:
+                    type: string
+                  publicEndpointParams:
+                    properties:
+                      authorizedHosts:
+                        items:
+                          type: string
+                        type: array
+                      chatCompletionsEndpoint:
+                        properties:
+                          disabled:
+                            description: Disable chat completions endpoint for this
+                              public endpoint.
+                            type: boolean
+                        type: object
+                      customDomains:
+                        description: Custom domain hostnames that alias this public
+                          endpoint. GET and create responses return the current set;
+                          on update (PUT) this field is only echoed back when supplied
+                          in the request body, otherwise it is null (omit it to leave
+                          domains unchanged).
+                        items:
+                          type: string
+                        type: array
+                      defaultDomainEnabled:
+                        description: When false, the instance is reachable only via
+                          a registered custom domain and the default <public_endpoint_id>.search.ai.cloudflare.com
+                          host returns 404. Requires at least one custom domain. Defaults
+                          to true. public_endpoint_params is replaced wholesale on
+                          update, so resend default_domain_enabled on every update
+                          to keep the default host off — omitting it resets to true.
+                        type: boolean
+                      enabled:
+                        type: boolean
+                      mcp:
+                        properties:
+                          description:
+                            type: string
+                          disabled:
+                            description: Disable MCP endpoint for this public endpoint.
+                            type: boolean
+                        type: object
+                      rateLimit:
+                        properties:
+                          periodMs:
+                            type: number
+                          requests:
+                            type: number
+                          technique:
+                            description: 'Available values: "fixed", "sliding".'
+                            type: string
+                        type: object
+                      searchEndpoint:
+                        properties:
+                          disabled:
+                            description: Disable search endpoint for this public endpoint.
+                            type: boolean
+                        type: object
+                    type: object
+                  reranking:
+                    type: boolean
+                  rerankingModel:
+                    type: string
+                  retrievalOptions:
+                    properties:
+                      boostBy:
+                        items:
+                          properties:
+                            direction:
+                              description: |-
+                                Boost direction. 'desc' = higher values rank higher (e.g. newer timestamps). 'asc' = lower values rank higher. 'exists' = boost chunks that have the field. 'not_exists' = boost chunks that lack the field. Optional — defaults to 'asc' for numeric/datetime fields, 'exists' for text/boolean fields.
+                                Available values: "asc", "desc", "exists", "not_exists".
+                              type: string
+                            field:
+                              description: Metadata field name to boost by. Use 'timestamp'
+                                for document freshness, or any custom_metadata field.
+                                Numeric and datetime fields support all four directions
+                                (asc, desc, exists, not_exists); text/boolean fields
+                                only support exists/not_exists.
+                              type: string
+                          type: object
+                        type: array
+                      keywordMatchMode:
+                        description: |-
+                          Controls which documents become candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term and ranks results according to BM25 relevance. When omitted on an update, the existing stored value stays unchanged; when never set, search falls back to 'and'.
+                          Available values: "and", "or".
+                        type: string
+                    type: object
+                  rewriteModel:
+                    description: A Workers AI model ID or an AI Gateway model ID compatible
+                      with the OpenAI Chat Completions API. An empty string uses the
+                      configured or default model.
+                    type: string
+                  rewriteQuery:
+                    type: boolean
+                  scoreThreshold:
+                    description: Minimum similarity score a chunk must reach to be
+                      returned. Defaults to 0.4.
+                    type: number
+                  source:
+                    type: string
+                  sourceParams:
+                    properties:
+                      excludeItems:
+                        description: 'List of path patterns to exclude. Uses micromatch
+                          glob syntax: * matches within a path segment, ** matches
+                          across path segments (e.g., /admin/** matches /admin/users
+                          and /admin/settings/advanced). Most accounts have a limit
+                          of 10 rules; contact support to raise it.'
+                        items:
+                          type: string
+                        type: array
+                      includeItems:
+                        description: 'List of path patterns to include. Uses micromatch
+                          glob syntax: * matches within a path segment, ** matches
+                          across path segments (e.g., /blog/** matches /blog/post
+                          and /blog/2024/post). Most accounts have a limit of 10 rules;
+                          contact support to raise it.'
+                        items:
+                          type: string
+                        type: array
+                      prefix:
+                        type: string
+                      r2Jurisdiction:
+                        type: string
+                      webCrawler:
+                        properties:
+                          discoverOptions:
+                            properties:
+                              depth:
+                                description: Maximum link-follow depth from the seed
+                                  URL.
+                                type: number
+                              includeExternalLinks:
+                                description: Follow links that point outside the source
+                                  domain. Must stay `false` because discover crawls
+                                  only cover the zone you own.
+                                type: boolean
+                              includeSubdomains:
+                                description: Follow links to subdomains of the source
+                                  host.
+                                type: boolean
+                              limit:
+                                description: Maximum number of pages to crawl (1-100000).
+                                type: number
+                              maxAge:
+                                description: Maximum content age in seconds to accept
+                                  (0–604800).
+                                type: number
+                              source:
+                                description: |-
+                                  Where the crawler looks for URLs: 'sitemaps' reads sitemap XML only, 'links' follows page links only, 'all' does both.
+                                  Available values: "all", "sitemaps", "links".
+                                type: string
+                            type: object
+                          parseOptions:
+                            properties:
+                              contentSelector:
+                                items:
+                                  properties:
+                                    path:
+                                      description: 'Glob pattern to match against
+                                        the page URL path. Uses standard glob syntax:
+                                        * matches within a segment, ** crosses directories.'
+                                      type: string
+                                    selector:
+                                      description: 'CSS selector to extract content
+                                        from pages matching the path pattern. Disallowed
+                                        characters: ;, `, $, {, }, \. Must target
+                                        a single element; if multiple elements match,
+                                        the crawler ignores the selector and uses
+                                        the full page.'
+                                      type: string
+                                  type: object
+                                type: array
+                              includeHeaders:
+                                additionalProperties:
+                                  type: string
+                                description: Up to 5 custom HTTP headers sent with
+                                  each crawl request. Names must use RFC-7230 token
+                                  characters, excluding spaces, colons, and control
+                                  characters. Values must use HTAB and printable ASCII
+                                  only, excluding CR and LF.
+                                type: object
+                                x-kubernetes-map-type: granular
+                              includeImages:
+                                type: boolean
+                              specificSitemaps:
+                                description: List of specific sitemap URLs to use
+                                  for crawling. Only valid when parse_type is 'sitemap'.
+                                items:
+                                  type: string
+                                type: array
+                              useBrowserRendering:
+                                type: boolean
+                            type: object
+                          parseType:
+                            description: |-
+                              How the crawler finds URLs. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to belong to a Verified zone on this account.
+                              Available values: "sitemap", "discover".
+                            type: string
+                        type: object
+                    type: object
+                  status:
+                    type: string
+                  summarization:
+                    type: boolean
+                  summarizationModel:
+                    type: string
+                  syncInterval:
+                    description: |-
+                      Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800 (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h). Defaults to 86400 (24h).
+                      Available values: 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400.
+                    type: number
+                  systemPromptAisearch:
+                    type: string
+                  systemPromptIndexSummarization:
+                    type: string
+                  systemPromptRewriteQuery:
+                    type: string
+                  tokenId:
+                    type: string
+                  type:
+                    description: |-
+                      Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer web-crawler and existing R2 bucket names infer r2. A missing or blank source without a type uses managed upload-only storage.
+                      Available values: "r2", "web-crawler".
+                    type: string
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

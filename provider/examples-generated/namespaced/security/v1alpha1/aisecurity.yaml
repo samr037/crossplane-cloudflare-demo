@@ -1,0 +1,15 @@
+apiVersion: security.cloudflare.m.crossplane.io/v1alpha1
+kind: AiSecurity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: security/v1alpha1/aisecurity
+  labels:
+    testing.upbound.io/example-name: example_ai_security
+  name: example-ai-security
+  namespace: crossplane-system
+spec:
+  forProvider:
+    enabled: true
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

@@ -1,0 +1,17 @@
+apiVersion: apishield.cloudflare.m.crossplane.io/v1alpha1
+kind: ApiShield
+metadata:
+  annotations:
+    meta.upbound.io/example-id: apishield/v1alpha1/apishield
+  labels:
+    testing.upbound.io/example-name: header_example
+  name: header-example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    authIdCharacteristics:
+    - name: authorization
+      type: header
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

@@ -1,0 +1,5 @@
+provider/_output/
+provider/.cache/
+provider/.work/
+provider/third_party/terraform-provider-cloudflare/
+.DS_Store

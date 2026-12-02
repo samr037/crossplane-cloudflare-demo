@@ -1,0 +1,21 @@
+apiVersion: observability.cloudflare.m.crossplane.io/v1alpha1
+kind: LogExplorerDataset
+metadata:
+  annotations:
+    meta.upbound.io/example-id: observability/v1alpha1/logexplorerdataset
+  labels:
+    testing.upbound.io/example-name: example_log_explorer_dataset
+  name: example-log-explorer-dataset
+  namespace: crossplane-system
+spec:
+  forProvider:
+    dataset: http_requests
+    fields:
+    - enabled: true
+      name: edgeendtimestamp
+    - enabled: true
+      name: clientip
+    filterAttackTraffic: false
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

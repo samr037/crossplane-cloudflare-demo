@@ -1,0 +1,24 @@
+apiVersion: access.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustAccessAiControlsMcpServer
+metadata:
+  annotations:
+    meta.upbound.io/example-id: access/v1alpha1/zerotrustaccessaicontrolsmcpserver
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_access_ai_controls_mcp_server
+  name: example-zero-trust-access-ai-controls-mcp-server
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    authCredentialsSecretRef:
+      key: example-key
+      name: example-secret
+    authType: oauth
+    clientSecretSecretRef:
+      key: example-key
+      name: example-secret
+    hostname: https://github-mcp.example.com/mcp
+    isSharedOauthCallbackEnabled: true
+    name: GitHub MCP Server

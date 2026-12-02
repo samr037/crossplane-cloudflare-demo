@@ -1,0 +1,22 @@
+apiVersion: security.cloudflare.m.crossplane.io/v1alpha1
+kind: ZoneLockdown
+metadata:
+  annotations:
+    meta.upbound.io/example-id: security/v1alpha1/zonelockdown
+  labels:
+    testing.upbound.io/example-name: example_zone_lockdown
+  name: example-zone-lockdown
+  namespace: crossplane-system
+spec:
+  forProvider:
+    configurations:
+    - target: ip
+      value: 198.51.100.4
+    description: Prevent multiple login failures to mitigate brute force attacks
+    paused: false
+    priority: 5
+    urls:
+    - shop.example.com/*
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

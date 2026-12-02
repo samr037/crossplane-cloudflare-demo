@@ -1,0 +1,1228 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: zerotrustcasbintegrations.casb.cloudflare.m.crossplane.io
+spec:
+  group: casb.cloudflare.m.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - cloudflare
+    kind: ZeroTrustCasbIntegration
+    listKind: ZeroTrustCasbIntegrationList
+    plural: zerotrustcasbintegrations
+    singular: zerotrustcasbintegration
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ZeroTrustCasbIntegration is the Schema for the ZeroTrustCasbIntegrations
+          API. Creates and manages a CASB integration. Exactly one vendor and exactly
+          one authentication method must be configured.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ZeroTrustCasbIntegrationSpec defines the desired state of
+              ZeroTrustCasbIntegration
+            properties:
+              forProvider:
+                properties:
+                  accountId:
+                    description: |-
+                      (String) Cloudflare account identifier.
+                      Cloudflare account identifier.
+                    type: string
+                  accountIdRef:
+                    description: Reference to a Account in iam to populate accountId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  accountIdSelector:
+                    description: Selector for a Account in iam to populate accountId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  anthropic:
+                    description: (Attributes) Anthropic integration configuration.
+                      (see below for nested schema)
+                    properties:
+                      anthropicAdminApiKey:
+                        description: (Attributes) Authenticate with an Anthropic Admin
+                          API key. (see below for nested schema)
+                        properties:
+                          apiKeySecretRef:
+                            description: |-
+                              only) Anthropic Admin API key.
+                              Anthropic Admin API key.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          tenantId:
+                            description: |-
+                              extracted from the key if not provided.
+                              Organization ID. Auto-extracted from the key if not provided.
+                            type: string
+                        type: object
+                      anthropicComplianceApiKey:
+                        description: (Attributes) Authenticate with an Anthropic Compliance
+                          API key. (see below for nested schema)
+                        properties:
+                          complianceApiKeySecretRef:
+                            description: |-
+                              only) Anthropic Compliance API key.
+                              Anthropic Compliance API key.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          tenantId:
+                            description: |-
+                              extracted from the key if not provided.
+                              Organization ID. Auto-extracted from the key if not provided.
+                            type: string
+                        type: object
+                      anthropicWorkspaceApiKey:
+                        description: (Attributes) Authenticate with an Anthropic Workspace
+                          API key. (see below for nested schema)
+                        properties:
+                          apiKeySecretRef:
+                            description: |-
+                              only) Anthropic Admin API key.
+                              Anthropic Workspace API key.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          tenantId:
+                            description: |-
+                              extracted from the key if not provided.
+                              Workspace ID, found in the Anthropic Console URL after /workspaces/.
+                            type: string
+                        type: object
+                    type: object
+                  aws:
+                    description: (Attributes) AWS integration configuration. (see
+                      below for nested schema)
+                    properties:
+                      awsIamRole:
+                        description: account IAM role. (see below for nested schema)
+                        properties:
+                          externalId:
+                            description: |-
+                              (String) External ID required when assuming the IAM role.
+                              External ID required when assuming the IAM role.
+                            type: string
+                          roleArn:
+                            description: |-
+                              account IAM role Cloudflare will assume.
+                              ARN of the cross-account IAM role Cloudflare will assume.
+                            type: string
+                        type: object
+                    type: object
+                  box:
+                    description: (Attributes) Box integration configuration. (see
+                      below for nested schema)
+                    properties:
+                      boxServerAuthentication:
+                        description: (Attributes) Authenticate with Box server authentication.
+                          Before creating the integration, add the Cloudflare CASB
+                          application in Box Admin Console > Integrations > Platform
+                          Apps Manager > Server Authentication Apps using client ID
+                          puaghckpy0578r8p6f3g0rf860unup4r. (see below for nested
+                          schema)
+                        properties:
+                          enterpriseId:
+                            description: |-
+                              (String) Box Enterprise ID from Admin Console > Accounts & Billing.
+                              Box Enterprise ID from Admin Console > Accounts & Billing.
+                            type: string
+                        type: object
+                    type: object
+                  dlpProfiles:
+                    description: |-
+                      (Set of String) DLP profile IDs to associate with the integration.
+                      DLP profile IDs to associate with the integration.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  googleCloudPlatform:
+                    description: (Attributes) Google Cloud Platform integration configuration.
+                      (see below for nested schema)
+                    properties:
+                      googleCloudPlatformServiceAccount:
+                        description: (Attributes) Authenticate with a service account
+                          key. (see below for nested schema)
+                        properties:
+                          serviceAccountKeyJsonSecretRef:
+                            description: |-
+                              only) Contents of a Google service account JSON key file.
+                              Contents of a Google service account JSON key file.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                        type: object
+                    type: object
+                  googleWorkspace:
+                    description: (Attributes) Google Workspace integration configuration.
+                      (see below for nested schema)
+                    properties:
+                      googleDomainWideDelegationServiceAccount:
+                        description: wide delegation. (see below for nested schema)
+                        properties:
+                          administratorEmail:
+                            description: |-
+                              (String) A Google Workspace super administrator email address.
+                              A Google Workspace super administrator email address.
+                            type: string
+                          serviceAccountKeyJsonSecretRef:
+                            description: |-
+                              only) Contents of a Google service account JSON key file.
+                              Contents of a Google service account JSON key file.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                        type: object
+                    type: object
+                  name:
+                    description: |-
+                      (String) Name of the integration.
+                      Name of the integration.
+                    type: string
+                  openai:
+                    description: (Attributes) OpenAI integration configuration. (see
+                      below for nested schema)
+                    properties:
+                      chatgptComplianceApiKey:
+                        description: (Attributes) Authenticate with an OpenAI Compliance
+                          API key. Requires an Enterprise plan. (see below for nested
+                          schema)
+                        properties:
+                          adminApiKeySecretRef:
+                            description: |-
+                              only) OpenAI Admin API key with api.management.read access.
+                              OpenAI Admin API key with api.management.read access.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          complianceApiKeySecretRef:
+                            description: |-
+                              only) Anthropic Compliance API key.
+                              OpenAI Compliance API key for audit logs.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          organizationId:
+                            description: |-
+                              (String) OpenAI Organization ID.
+                              OpenAI Organization ID.
+                            type: string
+                          projectApiKeySecretRef:
+                            description: |-
+                              only) OpenAI Project API key, used for DLP.
+                              OpenAI Project API key, used for DLP.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          projectId:
+                            description: |-
+                              (String) OpenAI Project ID, used for DLP.
+                              OpenAI Project ID, used for DLP.
+                            type: string
+                          workspaceId:
+                            description: |-
+                              (String) OpenAI Workspace ID for compliance data.
+                              OpenAI Workspace ID for compliance data.
+                            type: string
+                        type: object
+                      chatgptStandardApiKey:
+                        description: (Attributes) Authenticate with an OpenAI Admin
+                          API key. (see below for nested schema)
+                        properties:
+                          adminApiKeySecretRef:
+                            description: |-
+                              only) OpenAI Admin API key with api.management.read access.
+                              OpenAI Admin API key with api.management.read access.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          organizationId:
+                            description: |-
+                              (String) OpenAI Organization ID.
+                              OpenAI Organization ID.
+                            type: string
+                          projectApiKeySecretRef:
+                            description: |-
+                              only) OpenAI Project API key, used for DLP.
+                              OpenAI Project API key, used for DLP.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          projectId:
+                            description: |-
+                              (String) OpenAI Project ID, used for DLP.
+                              OpenAI Project ID, used for DLP.
+                            type: string
+                        type: object
+                    type: object
+                  paused:
+                    description: |-
+                      (Boolean) Whether the integration is paused.
+                      Whether the integration is paused.
+                    type: boolean
+                  permissions:
+                    description: |-
+                      (Set of String) Permission scopes granted to the integration.
+                      Permission scopes granted to the integration.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  useCases:
+                    description: |-
+                      (Set of String) Use cases to enroll the integration in.
+                      Use cases to enroll the integration in.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  accountId:
+                    description: |-
+                      (String) Cloudflare account identifier.
+                      Cloudflare account identifier.
+                    type: string
+                  accountIdRef:
+                    description: Reference to a Account in iam to populate accountId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  accountIdSelector:
+                    description: Selector for a Account in iam to populate accountId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  anthropic:
+                    description: (Attributes) Anthropic integration configuration.
+                      (see below for nested schema)
+                    properties:
+                      anthropicAdminApiKey:
+                        description: (Attributes) Authenticate with an Anthropic Admin
+                          API key. (see below for nested schema)
+                        properties:
+                          apiKeySecretRef:
+                            description: |-
+                              only) Anthropic Admin API key.
+                              Anthropic Admin API key.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          tenantId:
+                            description: |-
+                              extracted from the key if not provided.
+                              Organization ID. Auto-extracted from the key if not provided.
+                            type: string
+                        required:
+                        - apiKeySecretRef
+                        type: object
+                      anthropicComplianceApiKey:
+                        description: (Attributes) Authenticate with an Anthropic Compliance
+                          API key. (see below for nested schema)
+                        properties:
+                          complianceApiKeySecretRef:
+                            description: |-
+                              only) Anthropic Compliance API key.
+                              Anthropic Compliance API key.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          tenantId:
+                            description: |-
+                              extracted from the key if not provided.
+                              Organization ID. Auto-extracted from the key if not provided.
+                            type: string
+                        required:
+                        - complianceApiKeySecretRef
+                        type: object
+                      anthropicWorkspaceApiKey:
+                        description: (Attributes) Authenticate with an Anthropic Workspace
+                          API key. (see below for nested schema)
+                        properties:
+                          apiKeySecretRef:
+                            description: |-
+                              only) Anthropic Admin API key.
+                              Anthropic Workspace API key.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          tenantId:
+                            description: |-
+                              extracted from the key if not provided.
+                              Workspace ID, found in the Anthropic Console URL after /workspaces/.
+                            type: string
+                        required:
+                        - apiKeySecretRef
+                        type: object
+                    type: object
+                  aws:
+                    description: (Attributes) AWS integration configuration. (see
+                      below for nested schema)
+                    properties:
+                      awsIamRole:
+                        description: account IAM role. (see below for nested schema)
+                        properties:
+                          externalId:
+                            description: |-
+                              (String) External ID required when assuming the IAM role.
+                              External ID required when assuming the IAM role.
+                            type: string
+                          roleArn:
+                            description: |-
+                              account IAM role Cloudflare will assume.
+                              ARN of the cross-account IAM role Cloudflare will assume.
+                            type: string
+                        type: object
+                    type: object
+                  box:
+                    description: (Attributes) Box integration configuration. (see
+                      below for nested schema)
+                    properties:
+                      boxServerAuthentication:
+                        description: (Attributes) Authenticate with Box server authentication.
+                          Before creating the integration, add the Cloudflare CASB
+                          application in Box Admin Console > Integrations > Platform
+                          Apps Manager > Server Authentication Apps using client ID
+                          puaghckpy0578r8p6f3g0rf860unup4r. (see below for nested
+                          schema)
+                        properties:
+                          enterpriseId:
+                            description: |-
+                              (String) Box Enterprise ID from Admin Console > Accounts & Billing.
+                              Box Enterprise ID from Admin Console > Accounts & Billing.
+                            type: string
+                        type: object
+                    type: object
+                  dlpProfiles:
+                    description: |-
+                      (Set of String) DLP profile IDs to associate with the integration.
+                      DLP profile IDs to associate with the integration.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  googleCloudPlatform:
+                    description: (Attributes) Google Cloud Platform integration configuration.
+                      (see below for nested schema)
+                    properties:
+                      googleCloudPlatformServiceAccount:
+                        description: (Attributes) Authenticate with a service account
+                          key. (see below for nested schema)
+                        properties:
+                          serviceAccountKeyJsonSecretRef:
+                            description: |-
+                              only) Contents of a Google service account JSON key file.
+                              Contents of a Google service account JSON key file.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                        required:
+                        - serviceAccountKeyJsonSecretRef
+                        type: object
+                    type: object
+                  googleWorkspace:
+                    description: (Attributes) Google Workspace integration configuration.
+                      (see below for nested schema)
+                    properties:
+                      googleDomainWideDelegationServiceAccount:
+                        description: wide delegation. (see below for nested schema)
+                        properties:
+                          administratorEmail:
+                            description: |-
+                              (String) A Google Workspace super administrator email address.
+                              A Google Workspace super administrator email address.
+                            type: string
+                          serviceAccountKeyJsonSecretRef:
+                            description: |-
+                              only) Contents of a Google service account JSON key file.
+                              Contents of a Google service account JSON key file.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                        required:
+                        - serviceAccountKeyJsonSecretRef
+                        type: object
+                    type: object
+                  name:
+                    description: |-
+                      (String) Name of the integration.
+                      Name of the integration.
+                    type: string
+                  openai:
+                    description: (Attributes) OpenAI integration configuration. (see
+                      below for nested schema)
+                    properties:
+                      chatgptComplianceApiKey:
+                        description: (Attributes) Authenticate with an OpenAI Compliance
+                          API key. Requires an Enterprise plan. (see below for nested
+                          schema)
+                        properties:
+                          adminApiKeySecretRef:
+                            description: |-
+                              only) OpenAI Admin API key with api.management.read access.
+                              OpenAI Admin API key with api.management.read access.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          complianceApiKeySecretRef:
+                            description: |-
+                              only) Anthropic Compliance API key.
+                              OpenAI Compliance API key for audit logs.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          organizationId:
+                            description: |-
+                              (String) OpenAI Organization ID.
+                              OpenAI Organization ID.
+                            type: string
+                          projectApiKeySecretRef:
+                            description: |-
+                              only) OpenAI Project API key, used for DLP.
+                              OpenAI Project API key, used for DLP.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          projectId:
+                            description: |-
+                              (String) OpenAI Project ID, used for DLP.
+                              OpenAI Project ID, used for DLP.
+                            type: string
+                          workspaceId:
+                            description: |-
+                              (String) OpenAI Workspace ID for compliance data.
+                              OpenAI Workspace ID for compliance data.
+                            type: string
+                        required:
+                        - adminApiKeySecretRef
+                        - complianceApiKeySecretRef
+                        type: object
+                      chatgptStandardApiKey:
+                        description: (Attributes) Authenticate with an OpenAI Admin
+                          API key. (see below for nested schema)
+                        properties:
+                          adminApiKeySecretRef:
+                            description: |-
+                              only) OpenAI Admin API key with api.management.read access.
+                              OpenAI Admin API key with api.management.read access.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          organizationId:
+                            description: |-
+                              (String) OpenAI Organization ID.
+                              OpenAI Organization ID.
+                            type: string
+                          projectApiKeySecretRef:
+                            description: |-
+                              only) OpenAI Project API key, used for DLP.
+                              OpenAI Project API key, used for DLP.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                          projectId:
+                            description: |-
+                              (String) OpenAI Project ID, used for DLP.
+                              OpenAI Project ID, used for DLP.
+                            type: string
+                        required:
+                        - adminApiKeySecretRef
+                        type: object
+                    type: object
+                  paused:
+                    description: |-
+                      (Boolean) Whether the integration is paused.
+                      Whether the integration is paused.
+                    type: boolean
+                  permissions:
+                    description: |-
+                      (Set of String) Permission scopes granted to the integration.
+                      Permission scopes granted to the integration.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  useCases:
+                    description: |-
+                      (Set of String) Use cases to enroll the integration in.
+                      Use cases to enroll the integration in.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  kind: ClusterProviderConfig
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  kind:
+                    description: Kind of the referenced object.
+                    type: string
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                required:
+                - kind
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.name is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.name)
+                || (has(self.initProvider) && has(self.initProvider.name))'
+            - message: spec.forProvider.paused is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.paused)
+                || (has(self.initProvider) && has(self.initProvider.paused))'
+          status:
+            description: ZeroTrustCasbIntegrationStatus defines the observed state
+              of ZeroTrustCasbIntegration.
+            properties:
+              atProvider:
+                properties:
+                  accountId:
+                    description: |-
+                      (String) Cloudflare account identifier.
+                      Cloudflare account identifier.
+                    type: string
+                  anthropic:
+                    description: (Attributes) Anthropic integration configuration.
+                      (see below for nested schema)
+                    properties:
+                      anthropicAdminApiKey:
+                        description: (Attributes) Authenticate with an Anthropic Admin
+                          API key. (see below for nested schema)
+                        properties:
+                          tenantId:
+                            description: |-
+                              extracted from the key if not provided.
+                              Organization ID. Auto-extracted from the key if not provided.
+                            type: string
+                        type: object
+                      anthropicComplianceApiKey:
+                        description: (Attributes) Authenticate with an Anthropic Compliance
+                          API key. (see below for nested schema)
+                        properties:
+                          tenantId:
+                            description: |-
+                              extracted from the key if not provided.
+                              Organization ID. Auto-extracted from the key if not provided.
+                            type: string
+                        type: object
+                      anthropicWorkspaceApiKey:
+                        description: (Attributes) Authenticate with an Anthropic Workspace
+                          API key. (see below for nested schema)
+                        properties:
+                          tenantId:
+                            description: |-
+                              extracted from the key if not provided.
+                              Workspace ID, found in the Anthropic Console URL after /workspaces/.
+                            type: string
+                        type: object
+                    type: object
+                  aws:
+                    description: (Attributes) AWS integration configuration. (see
+                      below for nested schema)
+                    properties:
+                      awsIamRole:
+                        description: account IAM role. (see below for nested schema)
+                        properties:
+                          externalId:
+                            description: |-
+                              (String) External ID required when assuming the IAM role.
+                              External ID required when assuming the IAM role.
+                            type: string
+                          roleArn:
+                            description: |-
+                              account IAM role Cloudflare will assume.
+                              ARN of the cross-account IAM role Cloudflare will assume.
+                            type: string
+                        type: object
+                    type: object
+                  box:
+                    description: (Attributes) Box integration configuration. (see
+                      below for nested schema)
+                    properties:
+                      boxServerAuthentication:
+                        description: (Attributes) Authenticate with Box server authentication.
+                          Before creating the integration, add the Cloudflare CASB
+                          application in Box Admin Console > Integrations > Platform
+                          Apps Manager > Server Authentication Apps using client ID
+                          puaghckpy0578r8p6f3g0rf860unup4r. (see below for nested
+                          schema)
+                        properties:
+                          enterpriseId:
+                            description: |-
+                              (String) Box Enterprise ID from Admin Console > Accounts & Billing.
+                              Box Enterprise ID from Admin Console > Accounts & Billing.
+                            type: string
+                        type: object
+                    type: object
+                  dlpProfiles:
+                    description: |-
+                      (Set of String) DLP profile IDs to associate with the integration.
+                      DLP profile IDs to associate with the integration.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  googleCloudPlatform:
+                    description: (Attributes) Google Cloud Platform integration configuration.
+                      (see below for nested schema)
+                    properties:
+                      googleCloudPlatformServiceAccount:
+                        description: (Attributes) Authenticate with a service account
+                          key. (see below for nested schema)
+                        properties:
+                          serviceAccountKeyJsonSecretRef:
+                            description: |-
+                              only) Contents of a Google service account JSON key file.
+                              Contents of a Google service account JSON key file.
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                description: Name of the secret.
+                                type: string
+                            required:
+                            - key
+                            - name
+                            type: object
+                        type: object
+                    type: object
+                  googleWorkspace:
+                    description: (Attributes) Google Workspace integration configuration.
+                      (see below for nested schema)
+                    properties:
+                      googleDomainWideDelegationServiceAccount:
+                        description: wide delegation. (see below for nested schema)
+                        properties:
+                          administratorEmail:
+                            description: |-
+                              (String) A Google Workspace super administrator email address.
+                              A Google Workspace super administrator email address.
+                            type: string
+                        type: object
+                    type: object
+                  id:
+                    description: (String) Integration ID.
+                    type: string
+                  name:
+                    description: |-
+                      (String) Name of the integration.
+                      Name of the integration.
+                    type: string
+                  openai:
+                    description: (Attributes) OpenAI integration configuration. (see
+                      below for nested schema)
+                    properties:
+                      chatgptComplianceApiKey:
+                        description: (Attributes) Authenticate with an OpenAI Compliance
+                          API key. Requires an Enterprise plan. (see below for nested
+                          schema)
+                        properties:
+                          organizationId:
+                            description: |-
+                              (String) OpenAI Organization ID.
+                              OpenAI Organization ID.
+                            type: string
+                          projectId:
+                            description: |-
+                              (String) OpenAI Project ID, used for DLP.
+                              OpenAI Project ID, used for DLP.
+                            type: string
+                          workspaceId:
+                            description: |-
+                              (String) OpenAI Workspace ID for compliance data.
+                              OpenAI Workspace ID for compliance data.
+                            type: string
+                        type: object
+                      chatgptStandardApiKey:
+                        description: (Attributes) Authenticate with an OpenAI Admin
+                          API key. (see below for nested schema)
+                        properties:
+                          organizationId:
+                            description: |-
+                              (String) OpenAI Organization ID.
+                              OpenAI Organization ID.
+                            type: string
+                          projectId:
+                            description: |-
+                              (String) OpenAI Project ID, used for DLP.
+                              OpenAI Project ID, used for DLP.
+                            type: string
+                        type: object
+                    type: object
+                  paused:
+                    description: |-
+                      (Boolean) Whether the integration is paused.
+                      Whether the integration is paused.
+                    type: boolean
+                  permissions:
+                    description: |-
+                      (Set of String) Permission scopes granted to the integration.
+                      Permission scopes granted to the integration.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  secretsDigest:
+                    description: |-
+                      (String) Secure digest of the confidential arguments. Managed by the provider.
+                      Secure digest of the confidential arguments. Managed by the provider.
+                    type: string
+                  useCases:
+                    description: |-
+                      (Set of String) Use cases to enroll the integration in.
+                      Use cases to enroll the integration in.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

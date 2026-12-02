@@ -1,0 +1,97 @@
+# Tunnel with its config (no public hostname: no DNS record, no certificate),
+# a virtual network, Access group/policy/application, a service token for
+# machine-to-machine access, and a Gateway DNS block list.
+apiVersion: tunnel.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustTunnelCloudflared
+metadata: { name: demo-tunnel, namespace: cloudflare }
+spec:
+  forProvider: { accountIdRef: { name: main }, name: demo-tunnel, configSrc: cloudflare }
+  # The cloudflared run token is not a resource attribute: get it with
+  # `cloudflared tunnel token <id>` or the API (cfd_tunnel/<id>/token).
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: tunnel.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustTunnelCloudflaredConfig
+metadata: { name: demo-tunnel, namespace: cloudflare }
+spec:
+  forProvider:
+    accountIdRef: { name: main }
+    tunnelIdRef: { name: demo-tunnel }
+    config:
+      ingress:
+      - service: http_status:404     # add { hostname, service } entries to publish apps
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: tunnel.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustTunnelCloudflaredVirtualNetwork
+metadata: { name: demo-vnet, namespace: cloudflare }
+spec:
+  forProvider: { accountIdRef: { name: main }, name: demo-vnet }
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: access.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustAccessGroup
+metadata: { name: demo-admins, namespace: cloudflare }
+spec:
+  forProvider:
+    accountIdRef: { name: main }
+    name: demo-admins
+    include:
+    - emailDomain: { domain: example.com }
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: access.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustAccessPolicy
+metadata: { name: demo-allow-admins, namespace: cloudflare }
+spec:
+  forProvider:
+    accountIdRef: { name: main }
+    name: demo-allow-admins
+    decision: allow
+    include:
+    - emailDomain: { domain: example.com }
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: access.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustAccessApplication
+metadata: { name: demo-app, namespace: cloudflare }
+spec:
+  forProvider:
+    accountIdRef: { name: main }
+    name: demo-app
+    type: self_hosted
+    domain: demo-app.example.com
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: access.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustAccessServiceToken
+metadata: { name: demo-ci, namespace: cloudflare }
+spec:
+  forProvider: { accountIdRef: { name: main }, name: demo-ci }
+  writeConnectionSecretToRef: { name: demo-ci-service-token }   # client secret; client ID is in status.atProvider.clientId
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: gateway.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustList
+metadata: { name: demo-blocked-domains, namespace: cloudflare }
+spec:
+  forProvider:
+    accountIdRef: { name: main }
+    name: demo-blocked-domains
+    type: DOMAIN
+    items:
+    - value: example.invalid
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: gateway.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustGatewayPolicy
+metadata: { name: demo-block-domains, namespace: cloudflare }
+spec:
+  forProvider:
+    accountIdRef: { name: main }
+    name: demo-block-domains
+    action: block
+    enabled: false                 # flip to true to enforce on WARP clients
+    filters: [dns]
+    traffic: 'any(dns.domains[*] == "example.invalid")'
+  providerConfigRef: { kind: ProviderConfig, name: default }

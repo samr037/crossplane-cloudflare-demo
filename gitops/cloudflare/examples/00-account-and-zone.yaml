@@ -1,0 +1,26 @@
+# Import the existing account and zone, read-only (managementPolicies: Observe).
+# Crossplane never changes or deletes them; other objects reference them by name
+# (accountIdRef / zoneIdRef) instead of copying IDs around.
+apiVersion: iam.cloudflare.m.crossplane.io/v1alpha1
+kind: Account
+metadata:
+  name: main
+  namespace: cloudflare
+  annotations:
+    crossplane.io/external-name: "<ACCOUNT_ID>"   # account ID (dashboard URL)
+spec:
+  managementPolicies: ["Observe"]
+  forProvider: {}
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: zone.cloudflare.m.crossplane.io/v1alpha1
+kind: Zone
+metadata:
+  name: example-com
+  namespace: cloudflare
+  annotations:
+    crossplane.io/external-name: "<ZONE_ID>"   # zone ID
+spec:
+  managementPolicies: ["Observe"]
+  forProvider: {}
+  providerConfigRef: { kind: ProviderConfig, name: default }

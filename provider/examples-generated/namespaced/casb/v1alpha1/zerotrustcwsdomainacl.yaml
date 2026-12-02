@@ -1,0 +1,19 @@
+apiVersion: casb.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustCwsDomainAcl
+metadata:
+  annotations:
+    meta.upbound.io/example-id: casb/v1alpha1/zerotrustcwsdomainacl
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_cws_domain_acl
+  name: example-zero-trust-cws-domain-acl
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    defaultAction: ALLOW
+    entries:
+    - action: ALLOW
+      domain: x
+    name: x

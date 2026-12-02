@@ -1,0 +1,15 @@
+apiVersion: security.cloudflare.m.crossplane.io/v1alpha1
+kind: ContentScanning
+metadata:
+  annotations:
+    meta.upbound.io/example-id: security/v1alpha1/contentscanning
+  labels:
+    testing.upbound.io/example-name: example_content_scanning
+  name: example-content-scanning
+  namespace: crossplane-system
+spec:
+  forProvider:
+    value: enabled
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

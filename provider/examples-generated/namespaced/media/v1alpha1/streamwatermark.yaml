@@ -1,0 +1,20 @@
+apiVersion: media.cloudflare.m.crossplane.io/v1alpha1
+kind: StreamWatermark
+metadata:
+  annotations:
+    meta.upbound.io/example-id: media/v1alpha1/streamwatermark
+  labels:
+    testing.upbound.io/example-name: example_stream_watermark
+  name: example-stream-watermark
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    name: Marketing Videos
+    opacity: 0.75
+    padding: 0.1
+    position: center
+    scale: 0.1
+    url: https://example.com

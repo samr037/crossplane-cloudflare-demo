@@ -1,0 +1,62 @@
+apiVersion: zerotrust.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustOrganization
+metadata:
+  annotations:
+    meta.upbound.io/example-id: zerotrust/v1alpha1/zerotrustorganization
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_organization
+  name: example-zero-trust-organization
+  namespace: crossplane-system
+spec:
+  forProvider:
+    allowAuthenticateViaWarp: true
+    authDomain: test.cloudflareaccess.com
+    autoRedirectToIdentity: true
+    customPages:
+      forbidden: 699d98642c564d2e855e9661899b7252
+      identityDenied: 699d98642c564d2e855e9661899b7252
+    denyUnmatchedRequests: true
+    denyUnmatchedRequestsExemptedZoneNames:
+    - example.com
+    disableEndUserAppCreation: false
+    isUiReadOnly: true
+    loginDesign:
+      backgroundColor: '#c5ed1b'
+      footerText: This is an example description.
+      headerText: This is an example description.
+      logoPath: https://example.com/logo.png
+      textColor: '#c5ed1b'
+    mfaConfig:
+      allowedAuthenticators:
+      - totp
+      - biometrics
+      - security_key
+      amrMatchingSessionDuration: 12h
+      requiredAaguids: 2fc0579f-8113-47ea-b116-bb5a8db9202a
+      sessionDuration: 24h
+    mfaPivKeyRequirements:
+      pinPolicy: always
+      requireFipsDevice: true
+      sshKeySize:
+      - 256
+      - 2048
+      sshKeyType:
+      - ecdsa
+      - rsa
+      touchPolicy: always
+    mfaRequiredForAllApps: false
+    name: Widget Corps Internal Applications
+    serviceTokenInactivity:
+      action: disable
+      enabled: true
+      inactivityThresholdDays: 30
+    sessionDuration: 24h
+    strictServiceTokenAuth: true
+    uiReadOnlyToggleReason: Temporarily turn off the UI read only lock to make a change
+      via the UI
+    userSeatExpirationInactiveTime: 730h
+    warpAuthNonBrowser401: false
+    warpAuthSessionDuration: 24h
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

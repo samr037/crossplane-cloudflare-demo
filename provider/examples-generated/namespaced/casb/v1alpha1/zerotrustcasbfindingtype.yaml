@@ -1,0 +1,27 @@
+apiVersion: casb.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustCasbFindingType
+metadata:
+  annotations:
+    meta.upbound.io/example-id: casb/v1alpha1/zerotrustcasbfindingtype
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_casb_finding_type
+  name: example-zero-trust-casb-finding-type
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    appliesToAllIntegrations: true
+    assetClass: GoogleWorkspaceFile
+    assetVendor: GOOGLE_WORKSPACE
+    description: Detects files shared with too many users
+    expression: |2+
+        default result := "pass"
+
+        result := "fail" if input.asset.publicLinkDisabled == false
+
+    integrationIds:
+    - 550e8400-e29b-41d4-a716-446655440000
+    name: Excessive File Sharing
+    severity: High

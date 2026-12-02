@@ -1,0 +1,19 @@
+apiVersion: tls.cloudflare.m.crossplane.io/v1alpha1
+kind: ClientCertificate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: tls/v1alpha1/clientcertificate
+  labels:
+    testing.upbound.io/example-name: example_client_certificate
+  name: example-client-certificate
+  namespace: crossplane-system
+spec:
+  forProvider:
+    csr: |2
+        -----BEGIN CERTIFICATE REQUEST-----
+        MIICY....
+        -----END CERTIFICATE REQUEST-----
+    validityDays: 3650
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

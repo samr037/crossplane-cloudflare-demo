@@ -1,0 +1,36 @@
+apiVersion: storage.cloudflare.m.crossplane.io/v1alpha1
+kind: PipelineStream
+metadata:
+  annotations:
+    meta.upbound.io/example-id: storage/v1alpha1/pipelinestream
+  labels:
+    testing.upbound.io/example-name: example_pipeline_stream
+  name: example-pipeline-stream
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    format:
+      decimalEncoding: number
+      timestampFormat: rfc3339
+      type: json
+      unstructured: true
+    http:
+      authentication: false
+      cors:
+        origins:
+        - string
+      enabled: true
+    name: my_stream
+    schema:
+      fields:
+      - metadataKey: metadata_key
+        name: name
+        required: true
+        sqlName: sql_name
+        type: int32
+      inferred: true
+    workerBinding:
+      enabled: true

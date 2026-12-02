@@ -1,0 +1,17 @@
+apiVersion: security.cloudflare.m.crossplane.io/v1alpha1
+kind: AiSecurityCustomTopics
+metadata:
+  annotations:
+    meta.upbound.io/example-id: security/v1alpha1/aisecuritycustomtopics
+  labels:
+    testing.upbound.io/example-name: example_ai_security_custom_topics
+  name: example-ai-security-custom-topics
+  namespace: crossplane-system
+spec:
+  forProvider:
+    topics:
+    - label: credit-cards
+      topic: credit card numbers
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

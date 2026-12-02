@@ -1,0 +1,16 @@
+apiVersion: dlp.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustDlpDataTagCategory
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dlp/v1alpha1/zerotrustdlpdatatagcategory
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_dlp_data_tag_category
+  name: example-zero-trust-dlp-data-tag-category
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    description: description
+    name: name

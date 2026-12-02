@@ -1,0 +1,17 @@
+apiVersion: performance.cloudflare.m.crossplane.io/v1alpha1
+kind: CustomPageAsset
+metadata:
+  annotations:
+    meta.upbound.io/example-id: performance/v1alpha1/custompageasset
+  labels:
+    testing.upbound.io/example-name: example_custom_page_asset
+  name: example-custom-page-asset
+  namespace: crossplane-system
+spec:
+  forProvider:
+    description: Custom 500 error page
+    name: my_custom_error_page
+    url: https://example.com/error.html
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

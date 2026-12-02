@@ -1,0 +1,19 @@
+apiVersion: iam.cloudflare.m.crossplane.io/v1alpha1
+kind: ShareResource
+metadata:
+  annotations:
+    meta.upbound.io/example-id: iam/v1alpha1/shareresource
+  labels:
+    testing.upbound.io/example-name: example_share_resource
+  name: example-share-resource
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    meta: ${jsonencode({})}
+    resourceAccountId: 023e105f4ecef8ad9ca31a8372d0c353
+    resourceId: 0a679032-bbb2-4b7e-9acc-dd5c5cb27a17
+    resourceType: custom-ruleset
+    shareId: 3fd85f74b32742f1bff64a85009dda07

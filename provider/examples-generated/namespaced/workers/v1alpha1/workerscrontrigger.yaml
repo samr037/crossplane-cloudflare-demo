@@ -1,0 +1,17 @@
+apiVersion: workers.cloudflare.m.crossplane.io/v1alpha1
+kind: WorkersCronTrigger
+metadata:
+  annotations:
+    meta.upbound.io/example-id: workers/v1alpha1/workerscrontrigger
+  labels:
+    testing.upbound.io/example-name: example_workers_cron_trigger
+  name: example-workers-cron-trigger
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    schedules:
+    - cron: '*/30 * * * *'
+    scriptName: this-is_my_script-01

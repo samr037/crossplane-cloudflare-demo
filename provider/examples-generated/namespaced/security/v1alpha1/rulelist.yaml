@@ -1,0 +1,21 @@
+apiVersion: security.cloudflare.m.crossplane.io/v1alpha1
+kind: RuleList
+metadata:
+  annotations:
+    meta.upbound.io/example-id: security/v1alpha1/rulelist
+  labels:
+    testing.upbound.io/example-name: example_list
+  name: example-list
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    description: This is a note
+    items:
+    - ip: 1.1.1.1
+    - ip: 1.1.1.2
+    - ip: 1.1.1.3
+    kind: ip
+    name: list1

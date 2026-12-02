@@ -1,0 +1,19 @@
+apiVersion: performance.cloudflare.m.crossplane.io/v1alpha1
+kind: GoogleTagGateway
+metadata:
+  annotations:
+    meta.upbound.io/example-id: performance/v1alpha1/googletaggateway
+  labels:
+    testing.upbound.io/example-name: example_google_tag_gateway
+  name: example-google-tag-gateway
+  namespace: crossplane-system
+spec:
+  forProvider:
+    enabled: true
+    endpoint: /metrics
+    hideOriginalIp: true
+    measurementId: GTM-P2F3N47Q
+    setUpTag: true
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

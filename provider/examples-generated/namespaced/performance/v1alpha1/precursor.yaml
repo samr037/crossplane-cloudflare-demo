@@ -1,0 +1,21 @@
+apiVersion: performance.cloudflare.m.crossplane.io/v1alpha1
+kind: Precursor
+metadata:
+  annotations:
+    meta.upbound.io/example-id: performance/v1alpha1/precursor
+  labels:
+    testing.upbound.io/example-name: example_precursor
+  name: example-precursor
+  namespace: crossplane-system
+spec:
+  forProvider:
+    mode: monitor
+    rules:
+    - description: Show an interstitial on the login path
+      enabled: true
+      expression: http.request.uri.path eq "/login"
+      showInterstitial: true
+    showInterstitial: true
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

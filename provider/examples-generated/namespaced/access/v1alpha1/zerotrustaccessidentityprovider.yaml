@@ -1,0 +1,36 @@
+apiVersion: access.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustAccessIdentityProvider
+metadata:
+  annotations:
+    meta.upbound.io/example-id: access/v1alpha1/zerotrustaccessidentityprovider
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_access_identity_provider
+  name: example-zero-trust-access-identity-provider
+  namespace: crossplane-system
+spec:
+  forProvider:
+    config:
+      claims:
+      - email_verified
+      - preferred_username
+      - custom_claim_name
+      clientId: <your client id>
+      clientSecretSecretRef:
+        key: example-key
+        name: example-secret
+      conditionalAccessEnabled: true
+      directoryId: <your azure directory uuid>
+      emailClaimName: custom_claim_name
+      prompt: login
+      supportGroups: true
+    name: Widget Corps IDP
+    samlCertificateSetId: c409ef44-e72c-41c8-8c0b-278c8a6f4fd8
+    scimConfig:
+      enabled: true
+      identityUpdateBehavior: automatic
+      seatDeprovision: true
+      userDeprovision: true
+    type: onetimepin
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

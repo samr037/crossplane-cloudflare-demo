@@ -1,0 +1,21 @@
+apiVersion: network.cloudflare.m.crossplane.io/v1alpha1
+kind: MagicTransitCf1Site
+metadata:
+  annotations:
+    meta.upbound.io/example-id: network/v1alpha1/magictransitcf1site
+  labels:
+    testing.upbound.io/example-name: example_magic_transit_cf1_site
+  name: example-magic-transit-cf1-site
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    body:
+    - description: Launch Pad 34
+      location:
+        lat: 28.521339842093845
+        long: -80.56092644815843
+        name: Cape Canaveral
+      name: Pad 34

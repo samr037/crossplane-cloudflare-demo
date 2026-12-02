@@ -1,0 +1,6 @@
+# Helm values for the crossplane-stable/crossplane chart (2.5.0).
+provider:
+  # Do not let Crossplane create a "default" activation policy with '*'.
+  # Activation is one-way: '*' would activate all 289 Cloudflare kinds for good.
+  # Activations are owned by cloudflare/activation-policy.yaml instead.
+  defaultActivations: []

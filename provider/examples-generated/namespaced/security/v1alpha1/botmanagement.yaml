@@ -1,0 +1,33 @@
+apiVersion: security.cloudflare.m.crossplane.io/v1alpha1
+kind: BotManagement
+metadata:
+  annotations:
+    meta.upbound.io/example-id: security/v1alpha1/botmanagement
+  labels:
+    testing.upbound.io/example-name: example_bot_management
+  name: example-bot-management
+  namespace: crossplane-system
+spec:
+  forProvider:
+    aiAgents:
+      anthropicAgent: block
+      googleAgent: block
+      instinct: block
+      muse: block
+      openaiAgent: block
+    aiBotsMigrationOptOut: false
+    aiBotsProtection: block
+    aiTraining: disallow
+    aiUser: only_on_ad_pages
+    aisearch: block
+    botPreferenceSyncEnabled: true
+    cfRobotsVariant: policy_only
+    contentBotsProtection: disabled
+    crawlerProtection: enabled
+    enableJs: true
+    fightMode: true
+    isRobotsTxtManaged: false
+    jsdApiResultsEnabled: true
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

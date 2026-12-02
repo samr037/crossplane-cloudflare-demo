@@ -1,0 +1,26 @@
+apiVersion: casb.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustCwsDeployment
+metadata:
+  annotations:
+    meta.upbound.io/example-id: casb/v1alpha1/zerotrustcwsdeployment
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_cws_deployment
+  name: example-zero-trust-cws-deployment
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    basicAuthCredentialIds:
+    - 182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e
+    defaultMode: ALLOW
+    description: description
+    domainAclId: 182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e
+    name: x
+    onErrorAction: BLOCK
+    policySetIds:
+    - 182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e
+    regoRaiseError: true
+    tags:
+      foo: string

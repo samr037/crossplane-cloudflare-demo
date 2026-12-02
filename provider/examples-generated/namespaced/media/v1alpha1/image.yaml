@@ -1,0 +1,19 @@
+apiVersion: media.cloudflare.m.crossplane.io/v1alpha1
+kind: Image
+metadata:
+  annotations:
+    meta.upbound.io/example-id: media/v1alpha1/image
+  labels:
+    testing.upbound.io/example-name: example_image
+  name: example-image
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    file: ${filebase64("${path.module}/logo.png")}
+    metadata: |-
+      ${jsonencode({
+          source = "terraform"
+        })}

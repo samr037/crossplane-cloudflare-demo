@@ -1,0 +1,30 @@
+apiVersion: email.cloudflare.m.crossplane.io/v1alpha1
+kind: EmailSecurityDomain
+metadata:
+  annotations:
+    meta.upbound.io/example-id: email/v1alpha1/emailsecuritydomain
+  labels:
+    testing.upbound.io/example-name: example_email_security_domain
+  name: example-email-security-domain
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    allowedDeliveryModes:
+    - DIRECT
+    domain: domain
+    dropDispositions:
+    - MALICIOUS
+    folder: AllItems
+    integrationId: 182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e
+    ipRestrictions:
+    - 192.0.2.0/24
+    - 2001:db8::/32
+    lookbackHops: 1
+    regions:
+    - GLOBAL
+    requireTlsInbound: true
+    requireTlsOutbound: true
+    transport: transport

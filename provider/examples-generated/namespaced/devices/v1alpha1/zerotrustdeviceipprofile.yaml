@@ -1,0 +1,20 @@
+apiVersion: devices.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustDeviceIpProfile
+metadata:
+  annotations:
+    meta.upbound.io/example-id: devices/v1alpha1/zerotrustdeviceipprofile
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_device_ip_profile
+  name: example-zero-trust-device-ip-profile
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    description: example comment
+    enabled: true
+    match: identity.email == "test@cloudflare.com"
+    name: IPv4 Cloudflare Source IPs
+    precedence: 100
+    subnetId: b70ff985-a4ef-4643-bbbc-4a0ed4fc8415

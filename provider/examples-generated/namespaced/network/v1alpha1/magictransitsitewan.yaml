@@ -1,0 +1,28 @@
+apiVersion: network.cloudflare.m.crossplane.io/v1alpha1
+kind: MagicTransitSiteWan
+metadata:
+  annotations:
+    meta.upbound.io/example-id: network/v1alpha1/magictransitsitewan
+  labels:
+    testing.upbound.io/example-name: example_magic_transit_site_wan
+  name: example-magic-transit-site-wan
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    healthCheckRate: low
+    loadBalanceInnerFlows: true
+    name: name
+    physport: 1
+    priority: 0
+    provisionedDownloadKbps: 500
+    provisionedUploadKbps: 100
+    siteId: 023e105f4ecef8ad9ca31a8372d0c353
+    staticAddressing:
+      address: 192.0.2.0/24
+      gatewayAddress: 192.0.2.1
+      secondaryAddress: 192.0.2.0/24
+      secondaryGatewayAddress: 192.0.2.1
+    vlanTag: 42

@@ -1,0 +1,20 @@
+apiVersion: traffic.cloudflare.m.crossplane.io/v1alpha1
+kind: WaitingRoomRules
+metadata:
+  annotations:
+    meta.upbound.io/example-id: traffic/v1alpha1/waitingroomrules
+  labels:
+    testing.upbound.io/example-name: example_waiting_room_rules
+  name: example-waiting-room-rules
+  namespace: crossplane-system
+spec:
+  forProvider:
+    rules:
+    - action: bypass_waiting_room
+      description: allow all traffic from 10.20.30.40
+      enabled: true
+      expression: ip.src in {10.20.30.40}
+    waitingRoomId: 699d98642c564d2e855e9661899b7252
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

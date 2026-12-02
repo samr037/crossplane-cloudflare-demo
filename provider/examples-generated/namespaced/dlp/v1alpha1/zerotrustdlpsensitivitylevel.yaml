@@ -1,0 +1,17 @@
+apiVersion: dlp.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustDlpSensitivityLevel
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dlp/v1alpha1/zerotrustdlpsensitivitylevel
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_dlp_sensitivity_level
+  name: example-zero-trust-dlp-sensitivity-level
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    description: description
+    name: name
+    sensitivityGroupId: 182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e

@@ -1,0 +1,27 @@
+apiVersion: iam.cloudflare.m.crossplane.io/v1alpha1
+kind: Share
+metadata:
+  annotations:
+    meta.upbound.io/example-id: iam/v1alpha1/share
+  labels:
+    testing.upbound.io/example-name: example_share
+  name: example-share
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    excludedRecipients:
+    - accountId: 023e105f4ecef8ad9ca31a8372d0c353
+    name: My Shared WAF Managed Rule
+    recipients:
+    - organizationId: 023e105f4ecef8ad9ca31a8372d0c353
+      recipientAccountId: 023e105f4ecef8ad9ca31a8372d0c353
+    resources:
+    - meta: ${jsonencode({})}
+      resourceAccountId: 023e105f4ecef8ad9ca31a8372d0c353
+      resourceId: 0a679032-bbb2-4b7e-9acc-dd5c5cb27a17
+      resourceType: custom-ruleset
+    tags:
+      foo: string

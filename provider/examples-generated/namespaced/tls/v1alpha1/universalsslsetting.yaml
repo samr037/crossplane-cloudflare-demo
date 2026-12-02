@@ -1,0 +1,15 @@
+apiVersion: tls.cloudflare.m.crossplane.io/v1alpha1
+kind: UniversalSslSetting
+metadata:
+  annotations:
+    meta.upbound.io/example-id: tls/v1alpha1/universalsslsetting
+  labels:
+    testing.upbound.io/example-name: example_universal_ssl_setting
+  name: example-universal-ssl-setting
+  namespace: crossplane-system
+spec:
+  forProvider:
+    enabled: true
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

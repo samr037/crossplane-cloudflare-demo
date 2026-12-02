@@ -1,0 +1,21 @@
+apiVersion: casb.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustCwsPolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: casb/v1alpha1/zerotrustcwspolicy
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_cws_policy
+  name: example-zero-trust-cws-policy
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    description: description
+    entrypoint: entrypoint
+    filter: x
+    name: x
+    regoSource: x
+    tags:
+      foo: string

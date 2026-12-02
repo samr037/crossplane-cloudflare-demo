@@ -1,0 +1,917 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: magictransitsitelans.network.cloudflare.m.crossplane.io
+spec:
+  group: network.cloudflare.m.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - cloudflare
+    kind: MagicTransitSiteLan
+    listKind: MagicTransitSiteLanList
+    plural: magictransitsitelans
+    singular: magictransitsitelan
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: MagicTransitSiteLan is the Schema for the MagicTransitSiteLans
+          API. Accepted Permissions Magic Transit ReadMagic Transit WriteMagic WAN
+          ReadMagic WAN Write
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: MagicTransitSiteLanSpec defines the desired state of MagicTransitSiteLan
+            properties:
+              forProvider:
+                properties:
+                  accountId:
+                    description: |-
+                      (String) Identifier
+                      Identifier
+                    type: string
+                  accountIdRef:
+                    description: Reference to a Account in iam to populate accountId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  accountIdSelector:
+                    description: Selector for a Account in iam to populate accountId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  bondId:
+                    description: (Number)
+                    type: number
+                  haLink:
+                    description: |-
+                      (Boolean) mark true to use this LAN for HA probing. only works for site with HA turned on. only one LAN can be set as the ha_link.
+                      mark true to use this LAN for HA probing. only works for site with HA turned on. only one LAN can be set as the ha_link.
+                    type: boolean
+                  isBreakout:
+                    description: |-
+                      based breakout traffic
+                      mark true to use this LAN for source-based breakout traffic
+                    type: boolean
+                  isPrioritized:
+                    description: |-
+                      based prioritized traffic
+                      mark true to use this LAN for source-based prioritized traffic
+                    type: boolean
+                  name:
+                    description: (String)
+                    type: string
+                  nat:
+                    description: (Attributes) (see below for nested schema)
+                    properties:
+                      staticPrefix:
+                        description: |-
+                          (String) A valid CIDR notation representing an IP range.
+                          A valid CIDR notation representing an IP range.
+                        type: string
+                    type: object
+                  physport:
+                    description: (Number)
+                    type: number
+                  remoteSubnets:
+                    description: (Attributes List) (see below for nested schema)
+                    items:
+                      properties:
+                        localAliasPrefix:
+                          description: |-
+                            (String) A valid CIDR notation representing an IP range.
+                            A valid CIDR notation representing an IP range.
+                          type: string
+                        remotePrefix:
+                          description: |-
+                            (String) A valid CIDR notation representing an IP range.
+                            A valid CIDR notation representing an IP range.
+                          type: string
+                      type: object
+                    type: array
+                  routedSubnets:
+                    description: (Attributes List) (see below for nested schema)
+                    items:
+                      properties:
+                        nat:
+                          description: (Attributes) (see below for nested schema)
+                          properties:
+                            staticPrefix:
+                              description: |-
+                                (String) A valid CIDR notation representing an IP range.
+                                A valid CIDR notation representing an IP range.
+                              type: string
+                          type: object
+                        nextHop:
+                          description: |-
+                            (String) A valid IPv4 address.
+                            A valid IPv4 address.
+                          type: string
+                        prefix:
+                          description: |-
+                            (String) A valid CIDR notation representing an IP range.
+                            A valid CIDR notation representing an IP range.
+                          type: string
+                      type: object
+                    type: array
+                  siteId:
+                    description: |-
+                      (String) Identifier
+                      Identifier
+                    type: string
+                  staticAddressing:
+                    description: (Attributes) If the site is not configured in high
+                      availability mode, this configuration is optional (if omitted,
+                      use DHCP). However, if in high availability mode, static_address
+                      is required along with secondary and virtual address. (see below
+                      for nested schema)
+                    properties:
+                      address:
+                        description: |-
+                          (String) A valid CIDR notation representing an IP range.
+                          A valid CIDR notation representing an IP range.
+                        type: string
+                      dhcpRelay:
+                        description: (Attributes) (see below for nested schema)
+                        properties:
+                          serverAddresses:
+                            description: |-
+                              (List of String) List of DHCP server IPs.
+                              List of DHCP server IPs.
+                            items:
+                              type: string
+                            type: array
+                        type: object
+                      dhcpServer:
+                        description: (Attributes) (see below for nested schema)
+                        properties:
+                          dhcpOptions:
+                            description: (Attributes List) Optional list of custom
+                              DHCP options to include in DHCP responses. Only valid
+                              when DHCP server is enabled. (see below for nested schema)
+                            items:
+                              properties:
+                                code:
+                                  description: |-
+                                    254). Options 0 and 255 are reserved by RFC 2132. Options 3, 6, and 51 are not allowed because they conflict with connector-managed configuration.
+                                    DHCP option number (1-254). Options 0 and 255 are reserved by RFC 2132. Options 3, 6, and 51 are not allowed because they conflict with connector-managed configuration.
+                                  type: number
+                                type:
+                                  description: |-
+                                    separated hex bytes (e.g. "01:04:aa:bb:cc", max 255 bytes). ip: an IPv4 address (e.g. "10.20.30.40"). byte: an unsigned integer 0-255 (1 byte). short: an unsigned integer 0-65535 (2 bytes). integer: an unsigned integer 0-4294967295 (4 bytes).
+                                    Available values: "text", "hex", "ip", "byte", "short", "integer".
+                                    The type of the option value. text: a string (max 255 bytes). hex: colon-separated hex bytes (e.g. "01:04:aa:bb:cc", max 255 bytes). ip: an IPv4 address (e.g. "10.20.30.40"). byte: an unsigned integer 0-255 (1 byte). short: an unsigned integer 0-65535 (2 bytes). integer: an unsigned integer 0-4294967295 (4 bytes).
+                                    Available values: "text", "hex", "ip", "byte", "short", "integer".
+                                  type: string
+                                value:
+                                  description: |-
+                                    (String) The option value, interpreted according to the type field.
+                                    The option value, interpreted according to the type field.
+                                  type: string
+                              type: object
+                            type: array
+                          dhcpPoolEnd:
+                            description: |-
+                              (String) A valid IPv4 address.
+                              A valid IPv4 address.
+                            type: string
+                          dhcpPoolStart:
+                            description: |-
+                              (String) A valid IPv4 address.
+                              A valid IPv4 address.
+                            type: string
+                          dnsServer:
+                            description: |-
+                              (String, Deprecated) A valid IPv4 address.
+                              A valid IPv4 address.
+                            type: string
+                          dnsServers:
+                            description: (List of String)
+                            items:
+                              type: string
+                            type: array
+                          reservations:
+                            additionalProperties:
+                              type: string
+                            description: |-
+                              (Map of String) Mapping of MAC addresses to IP addresses
+                              Mapping of MAC addresses to IP addresses
+                            type: object
+                            x-kubernetes-map-type: granular
+                        type: object
+                      secondaryAddress:
+                        description: |-
+                          (String) A valid CIDR notation representing an IP range.
+                          A valid CIDR notation representing an IP range.
+                        type: string
+                      virtualAddress:
+                        description: |-
+                          (String) A valid CIDR notation representing an IP range.
+                          A valid CIDR notation representing an IP range.
+                        type: string
+                    type: object
+                  vlanTag:
+                    description: |-
+                      (Number) VLAN ID. Use zero for untagged.
+                      VLAN ID. Use zero for untagged.
+                    type: number
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  accountId:
+                    description: |-
+                      (String) Identifier
+                      Identifier
+                    type: string
+                  accountIdRef:
+                    description: Reference to a Account in iam to populate accountId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  accountIdSelector:
+                    description: Selector for a Account in iam to populate accountId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  bondId:
+                    description: (Number)
+                    type: number
+                  haLink:
+                    description: |-
+                      (Boolean) mark true to use this LAN for HA probing. only works for site with HA turned on. only one LAN can be set as the ha_link.
+                      mark true to use this LAN for HA probing. only works for site with HA turned on. only one LAN can be set as the ha_link.
+                    type: boolean
+                  isBreakout:
+                    description: |-
+                      based breakout traffic
+                      mark true to use this LAN for source-based breakout traffic
+                    type: boolean
+                  isPrioritized:
+                    description: |-
+                      based prioritized traffic
+                      mark true to use this LAN for source-based prioritized traffic
+                    type: boolean
+                  name:
+                    description: (String)
+                    type: string
+                  nat:
+                    description: (Attributes) (see below for nested schema)
+                    properties:
+                      staticPrefix:
+                        description: |-
+                          (String) A valid CIDR notation representing an IP range.
+                          A valid CIDR notation representing an IP range.
+                        type: string
+                    type: object
+                  physport:
+                    description: (Number)
+                    type: number
+                  remoteSubnets:
+                    description: (Attributes List) (see below for nested schema)
+                    items:
+                      properties:
+                        localAliasPrefix:
+                          description: |-
+                            (String) A valid CIDR notation representing an IP range.
+                            A valid CIDR notation representing an IP range.
+                          type: string
+                        remotePrefix:
+                          description: |-
+                            (String) A valid CIDR notation representing an IP range.
+                            A valid CIDR notation representing an IP range.
+                          type: string
+                      type: object
+                    type: array
+                  routedSubnets:
+                    description: (Attributes List) (see below for nested schema)
+                    items:
+                      properties:
+                        nat:
+                          description: (Attributes) (see below for nested schema)
+                          properties:
+                            staticPrefix:
+                              description: |-
+                                (String) A valid CIDR notation representing an IP range.
+                                A valid CIDR notation representing an IP range.
+                              type: string
+                          type: object
+                        nextHop:
+                          description: |-
+                            (String) A valid IPv4 address.
+                            A valid IPv4 address.
+                          type: string
+                        prefix:
+                          description: |-
+                            (String) A valid CIDR notation representing an IP range.
+                            A valid CIDR notation representing an IP range.
+                          type: string
+                      type: object
+                    type: array
+                  siteId:
+                    description: |-
+                      (String) Identifier
+                      Identifier
+                    type: string
+                  staticAddressing:
+                    description: (Attributes) If the site is not configured in high
+                      availability mode, this configuration is optional (if omitted,
+                      use DHCP). However, if in high availability mode, static_address
+                      is required along with secondary and virtual address. (see below
+                      for nested schema)
+                    properties:
+                      address:
+                        description: |-
+                          (String) A valid CIDR notation representing an IP range.
+                          A valid CIDR notation representing an IP range.
+                        type: string
+                      dhcpRelay:
+                        description: (Attributes) (see below for nested schema)
+                        properties:
+                          serverAddresses:
+                            description: |-
+                              (List of String) List of DHCP server IPs.
+                              List of DHCP server IPs.
+                            items:
+                              type: string
+                            type: array
+                        type: object
+                      dhcpServer:
+                        description: (Attributes) (see below for nested schema)
+                        properties:
+                          dhcpOptions:
+                            description: (Attributes List) Optional list of custom
+                              DHCP options to include in DHCP responses. Only valid
+                              when DHCP server is enabled. (see below for nested schema)
+                            items:
+                              properties:
+                                code:
+                                  description: |-
+                                    254). Options 0 and 255 are reserved by RFC 2132. Options 3, 6, and 51 are not allowed because they conflict with connector-managed configuration.
+                                    DHCP option number (1-254). Options 0 and 255 are reserved by RFC 2132. Options 3, 6, and 51 are not allowed because they conflict with connector-managed configuration.
+                                  type: number
+                                type:
+                                  description: |-
+                                    separated hex bytes (e.g. "01:04:aa:bb:cc", max 255 bytes). ip: an IPv4 address (e.g. "10.20.30.40"). byte: an unsigned integer 0-255 (1 byte). short: an unsigned integer 0-65535 (2 bytes). integer: an unsigned integer 0-4294967295 (4 bytes).
+                                    Available values: "text", "hex", "ip", "byte", "short", "integer".
+                                    The type of the option value. text: a string (max 255 bytes). hex: colon-separated hex bytes (e.g. "01:04:aa:bb:cc", max 255 bytes). ip: an IPv4 address (e.g. "10.20.30.40"). byte: an unsigned integer 0-255 (1 byte). short: an unsigned integer 0-65535 (2 bytes). integer: an unsigned integer 0-4294967295 (4 bytes).
+                                    Available values: "text", "hex", "ip", "byte", "short", "integer".
+                                  type: string
+                                value:
+                                  description: |-
+                                    (String) The option value, interpreted according to the type field.
+                                    The option value, interpreted according to the type field.
+                                  type: string
+                              type: object
+                            type: array
+                          dhcpPoolEnd:
+                            description: |-
+                              (String) A valid IPv4 address.
+                              A valid IPv4 address.
+                            type: string
+                          dhcpPoolStart:
+                            description: |-
+                              (String) A valid IPv4 address.
+                              A valid IPv4 address.
+                            type: string
+                          dnsServer:
+                            description: |-
+                              (String, Deprecated) A valid IPv4 address.
+                              A valid IPv4 address.
+                            type: string
+                          dnsServers:
+                            description: (List of String)
+                            items:
+                              type: string
+                            type: array
+                          reservations:
+                            additionalProperties:
+                              type: string
+                            description: |-
+                              (Map of String) Mapping of MAC addresses to IP addresses
+                              Mapping of MAC addresses to IP addresses
+                            type: object
+                            x-kubernetes-map-type: granular
+                        type: object
+                      secondaryAddress:
+                        description: |-
+                          (String) A valid CIDR notation representing an IP range.
+                          A valid CIDR notation representing an IP range.
+                        type: string
+                      virtualAddress:
+                        description: |-
+                          (String) A valid CIDR notation representing an IP range.
+                          A valid CIDR notation representing an IP range.
+                        type: string
+                    type: object
+                  vlanTag:
+                    description: |-
+                      (Number) VLAN ID. Use zero for untagged.
+                      VLAN ID. Use zero for untagged.
+                    type: number
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  kind: ClusterProviderConfig
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  kind:
+                    description: Kind of the referenced object.
+                    type: string
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                required:
+                - kind
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.siteId is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.siteId)
+                || (has(self.initProvider) && has(self.initProvider.siteId))'
+          status:
+            description: MagicTransitSiteLanStatus defines the observed state of MagicTransitSiteLan.
+            properties:
+              atProvider:
+                properties:
+                  accountId:
+                    description: |-
+                      (String) Identifier
+                      Identifier
+                    type: string
+                  bondId:
+                    description: (Number)
+                    type: number
+                  haLink:
+                    description: |-
+                      (Boolean) mark true to use this LAN for HA probing. only works for site with HA turned on. only one LAN can be set as the ha_link.
+                      mark true to use this LAN for HA probing. only works for site with HA turned on. only one LAN can be set as the ha_link.
+                    type: boolean
+                  id:
+                    description: (String) Identifier
+                    type: string
+                  isBreakout:
+                    description: |-
+                      based breakout traffic
+                      mark true to use this LAN for source-based breakout traffic
+                    type: boolean
+                  isPrioritized:
+                    description: |-
+                      based prioritized traffic
+                      mark true to use this LAN for source-based prioritized traffic
+                    type: boolean
+                  name:
+                    description: (String)
+                    type: string
+                  nat:
+                    description: (Attributes) (see below for nested schema)
+                    properties:
+                      staticPrefix:
+                        description: |-
+                          (String) A valid CIDR notation representing an IP range.
+                          A valid CIDR notation representing an IP range.
+                        type: string
+                    type: object
+                  physport:
+                    description: (Number)
+                    type: number
+                  remoteSubnets:
+                    description: (Attributes List) (see below for nested schema)
+                    items:
+                      properties:
+                        localAliasPrefix:
+                          description: |-
+                            (String) A valid CIDR notation representing an IP range.
+                            A valid CIDR notation representing an IP range.
+                          type: string
+                        remotePrefix:
+                          description: |-
+                            (String) A valid CIDR notation representing an IP range.
+                            A valid CIDR notation representing an IP range.
+                          type: string
+                      type: object
+                    type: array
+                  routedSubnets:
+                    description: (Attributes List) (see below for nested schema)
+                    items:
+                      properties:
+                        nat:
+                          description: (Attributes) (see below for nested schema)
+                          properties:
+                            staticPrefix:
+                              description: |-
+                                (String) A valid CIDR notation representing an IP range.
+                                A valid CIDR notation representing an IP range.
+                              type: string
+                          type: object
+                        nextHop:
+                          description: |-
+                            (String) A valid IPv4 address.
+                            A valid IPv4 address.
+                          type: string
+                        prefix:
+                          description: |-
+                            (String) A valid CIDR notation representing an IP range.
+                            A valid CIDR notation representing an IP range.
+                          type: string
+                      type: object
+                    type: array
+                  siteId:
+                    description: |-
+                      (String) Identifier
+                      Identifier
+                    type: string
+                  staticAddressing:
+                    description: (Attributes) If the site is not configured in high
+                      availability mode, this configuration is optional (if omitted,
+                      use DHCP). However, if in high availability mode, static_address
+                      is required along with secondary and virtual address. (see below
+                      for nested schema)
+                    properties:
+                      address:
+                        description: |-
+                          (String) A valid CIDR notation representing an IP range.
+                          A valid CIDR notation representing an IP range.
+                        type: string
+                      dhcpRelay:
+                        description: (Attributes) (see below for nested schema)
+                        properties:
+                          serverAddresses:
+                            description: |-
+                              (List of String) List of DHCP server IPs.
+                              List of DHCP server IPs.
+                            items:
+                              type: string
+                            type: array
+                        type: object
+                      dhcpServer:
+                        description: (Attributes) (see below for nested schema)
+                        properties:
+                          dhcpOptions:
+                            description: (Attributes List) Optional list of custom
+                              DHCP options to include in DHCP responses. Only valid
+                              when DHCP server is enabled. (see below for nested schema)
+                            items:
+                              properties:
+                                code:
+                                  description: |-
+                                    254). Options 0 and 255 are reserved by RFC 2132. Options 3, 6, and 51 are not allowed because they conflict with connector-managed configuration.
+                                    DHCP option number (1-254). Options 0 and 255 are reserved by RFC 2132. Options 3, 6, and 51 are not allowed because they conflict with connector-managed configuration.
+                                  type: number
+                                type:
+                                  description: |-
+                                    separated hex bytes (e.g. "01:04:aa:bb:cc", max 255 bytes). ip: an IPv4 address (e.g. "10.20.30.40"). byte: an unsigned integer 0-255 (1 byte). short: an unsigned integer 0-65535 (2 bytes). integer: an unsigned integer 0-4294967295 (4 bytes).
+                                    Available values: "text", "hex", "ip", "byte", "short", "integer".
+                                    The type of the option value. text: a string (max 255 bytes). hex: colon-separated hex bytes (e.g. "01:04:aa:bb:cc", max 255 bytes). ip: an IPv4 address (e.g. "10.20.30.40"). byte: an unsigned integer 0-255 (1 byte). short: an unsigned integer 0-65535 (2 bytes). integer: an unsigned integer 0-4294967295 (4 bytes).
+                                    Available values: "text", "hex", "ip", "byte", "short", "integer".
+                                  type: string
+                                value:
+                                  description: |-
+                                    (String) The option value, interpreted according to the type field.
+                                    The option value, interpreted according to the type field.
+                                  type: string
+                              type: object
+                            type: array
+                          dhcpPoolEnd:
+                            description: |-
+                              (String) A valid IPv4 address.
+                              A valid IPv4 address.
+                            type: string
+                          dhcpPoolStart:
+                            description: |-
+                              (String) A valid IPv4 address.
+                              A valid IPv4 address.
+                            type: string
+                          dnsServer:
+                            description: |-
+                              (String, Deprecated) A valid IPv4 address.
+                              A valid IPv4 address.
+                            type: string
+                          dnsServers:
+                            description: (List of String)
+                            items:
+                              type: string
+                            type: array
+                          reservations:
+                            additionalProperties:
+                              type: string
+                            description: |-
+                              (Map of String) Mapping of MAC addresses to IP addresses
+                              Mapping of MAC addresses to IP addresses
+                            type: object
+                            x-kubernetes-map-type: granular
+                        type: object
+                      secondaryAddress:
+                        description: |-
+                          (String) A valid CIDR notation representing an IP range.
+                          A valid CIDR notation representing an IP range.
+                        type: string
+                      virtualAddress:
+                        description: |-
+                          (String) A valid CIDR notation representing an IP range.
+                          A valid CIDR notation representing an IP range.
+                        type: string
+                    type: object
+                  vlanTag:
+                    description: |-
+                      (Number) VLAN ID. Use zero for untagged.
+                      VLAN ID. Use zero for untagged.
+                    type: number
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

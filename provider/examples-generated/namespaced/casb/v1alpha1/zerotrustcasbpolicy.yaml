@@ -1,0 +1,26 @@
+apiVersion: casb.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustCasbPolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: casb/v1alpha1/zerotrustcasbpolicy
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_casb_policy
+  name: example-zero-trust-casb-policy
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    actions:
+      remediationTypes:
+      - remediationTypeId: 5a7d9e2f-1b3c-4d5e-8f6a-7b8c9d0e1f2a
+      webhookConfigs:
+      - webhookConfigId: 3f7b8c9d-6e5a-4f3b-9c2d-1e0a8b7c6d5e
+    appliesToAllIntegrations: false
+    description: Automatically remove public access from files when detected
+    displayName: Auto-remediate public files
+    enabled: true
+    findingTypeId: 5a7d9e2f-1b3c-4d5e-8f6a-7b8c9d0e1f2a
+    integrationIds:
+    - 497f6eca-6276-4993-bfeb-53cbbbba6f08

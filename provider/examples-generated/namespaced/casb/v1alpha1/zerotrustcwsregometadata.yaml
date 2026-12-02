@@ -1,0 +1,17 @@
+apiVersion: casb.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustCwsRegoMetadata
+metadata:
+  annotations:
+    meta.upbound.io/example-id: casb/v1alpha1/zerotrustcwsregometadata
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_cws_rego_metadata
+  name: example-zero-trust-cws-rego-metadata
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    data: {}
+    importPath: x
+    name: x

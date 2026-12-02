@@ -1,0 +1,17 @@
+apiVersion: iam.cloudflare.m.crossplane.io/v1alpha1
+kind: OrganizationProfile
+metadata:
+  annotations:
+    meta.upbound.io/example-id: iam/v1alpha1/organizationprofile
+  labels:
+    testing.upbound.io/example-name: example_organization_profile
+  name: example-organization-profile
+  namespace: crossplane-system
+spec:
+  forProvider:
+    businessAddress: business_address
+    businessEmail: business_email
+    businessName: business_name
+    businessPhone: business_phone
+    externalMetadata: external_metadata
+    organizationId: a7b9c3d2e8f4a1b5c6d0e9f2a3b7c4d8

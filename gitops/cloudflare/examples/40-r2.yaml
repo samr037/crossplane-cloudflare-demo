@@ -1,0 +1,34 @@
+# R2 bucket with CORS and a lifecycle rule. No custom or r2.dev domain:
+# the bucket stays private. R2 must be enabled on the account first.
+apiVersion: storage.cloudflare.m.crossplane.io/v1alpha1
+kind: R2Bucket
+metadata: { name: demo-bucket, namespace: cloudflare }
+spec:
+  forProvider: { accountIdRef: { name: main }, name: demo-bucket-REPLACE, location: weur }
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: storage.cloudflare.m.crossplane.io/v1alpha1
+kind: R2BucketCors
+metadata: { name: demo-bucket, namespace: cloudflare }
+spec:
+  forProvider:
+    accountIdRef: { name: main }
+    bucketName: demo-bucket-REPLACE
+    rules:
+    - allowed: { methods: [GET, HEAD], origins: ["https://example.com"] }
+      maxAgeSeconds: 3600
+  providerConfigRef: { kind: ProviderConfig, name: default }
+---
+apiVersion: storage.cloudflare.m.crossplane.io/v1alpha1
+kind: R2BucketLifecycle
+metadata: { name: demo-bucket, namespace: cloudflare }
+spec:
+  forProvider:
+    accountIdRef: { name: main }
+    bucketName: demo-bucket-REPLACE
+    rules:
+    - id: expire-tmp-after-7-days
+      enabled: true
+      conditions: { prefix: "tmp/" }
+      deleteObjectsTransition: { condition: { type: Age, maxAge: 604800 } }
+  providerConfigRef: { kind: ProviderConfig, name: default }

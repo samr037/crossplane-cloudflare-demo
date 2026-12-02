@@ -1,0 +1,19 @@
+apiVersion: tls.cloudflare.m.crossplane.io/v1alpha1
+kind: HostnameTlsSetting
+metadata:
+  annotations:
+    meta.upbound.io/example-id: tls/v1alpha1/hostnametlssetting
+  labels:
+    testing.upbound.io/example-name: example_hostname_tls_setting
+  name: example-hostname-tls-setting
+  namespace: crossplane-system
+spec:
+  forProvider:
+    hostname: app.example.com
+    settingId: ciphers
+    value:
+    - ECDHE-RSA-AES128-GCM-SHA256
+    - AES128-GCM-SHA256
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

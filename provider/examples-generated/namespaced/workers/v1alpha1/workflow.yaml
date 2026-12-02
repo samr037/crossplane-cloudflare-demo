@@ -1,0 +1,27 @@
+apiVersion: workers.cloudflare.m.crossplane.io/v1alpha1
+kind: Workflow
+metadata:
+  annotations:
+    meta.upbound.io/example-id: workers/v1alpha1/workflow
+  labels:
+    testing.upbound.io/example-name: example_workflow
+  name: example-workflow
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    className: x
+    concurrency:
+      limit: 1
+    defaultRetention:
+      errorRetention: 5 minutes
+      successRetention: 5 minutes
+    jurisdiction: eu
+    limits:
+      steps: 1
+    schedules:
+    - cron: x
+    scriptName: x
+    workflowName: x

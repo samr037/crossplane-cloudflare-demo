@@ -1,0 +1,18 @@
+apiVersion: gateway.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustGatewayPacfile
+metadata:
+  annotations:
+    meta.upbound.io/example-id: gateway/v1alpha1/zerotrustgatewaypacfile
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_gateway_pacfile
+  name: example-zero-trust-gateway-pacfile
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    contents: function FindProxyForURL(url, host) { return "DIRECT"; }
+    description: PAC file for Devops team
+    name: Devops team
+    slug: pac_devops

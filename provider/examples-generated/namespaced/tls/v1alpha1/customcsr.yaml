@@ -1,0 +1,26 @@
+apiVersion: tls.cloudflare.m.crossplane.io/v1alpha1
+kind: CustomCsr
+metadata:
+  annotations:
+    meta.upbound.io/example-id: tls/v1alpha1/customcsr
+  labels:
+    testing.upbound.io/example-name: example_custom_csr
+  name: example-custom-csr
+  namespace: crossplane-system
+spec:
+  forProvider:
+    commonName: example.com
+    country: US
+    description: CSR for example.com wildcard
+    keyType: rsa2048
+    locality: San Francisco
+    name: My Custom CSR
+    organization: Cloudflare, Inc.
+    organizationalUnit: Engineering
+    sans:
+    - example.com
+    - www.example.com
+    state: California
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

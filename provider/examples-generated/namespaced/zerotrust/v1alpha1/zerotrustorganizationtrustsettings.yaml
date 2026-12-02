@@ -1,0 +1,17 @@
+apiVersion: zerotrust.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustOrganizationTrustSettings
+metadata:
+  annotations:
+    meta.upbound.io/example-id: zerotrust/v1alpha1/zerotrustorganizationtrustsettings
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_organization_trust_settings
+  name: example-zero-trust-organization-trust-settings
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    grantTrustToAllAccountsInOrg: false
+    trustingAccounts:
+    - 023e105f4ecef8ad9ca31a8372d0c353

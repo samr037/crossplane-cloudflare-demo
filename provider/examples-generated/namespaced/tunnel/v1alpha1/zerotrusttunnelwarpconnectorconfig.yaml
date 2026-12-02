@@ -1,0 +1,20 @@
+apiVersion: tunnel.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustTunnelWarpConnectorConfig
+metadata:
+  annotations:
+    meta.upbound.io/example-id: tunnel/v1alpha1/zerotrusttunnelwarpconnectorconfig
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_tunnel_warp_connector_config
+  name: example-zero-trust-tunnel-warp-connector-config
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    config:
+      fnrId: eni-0123456789abcdef0
+    haMode: aws
+    tunnelIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

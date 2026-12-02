@@ -1,0 +1,19 @@
+apiVersion: tls.cloudflare.m.crossplane.io/v1alpha1
+kind: CustomOriginTrustStore
+metadata:
+  annotations:
+    meta.upbound.io/example-id: tls/v1alpha1/customorigintruststore
+  labels:
+    testing.upbound.io/example-name: example_custom_origin_trust_store
+  name: example-custom-origin-trust-store
+  namespace: crossplane-system
+spec:
+  forProvider:
+    certificate: |2+
+        -----BEGIN CERTIFICATE-----
+        MIIDdjCCAl6gAwIBAgIJAPnMg0Fs+/B0MA0GCSqGSIb3DQEBCwUAMFsx...
+        -----END CERTIFICATE-----
+
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

@@ -1,0 +1,15 @@
+apiVersion: email.cloudflare.m.crossplane.io/v1alpha1
+kind: EmailSendingSubdomain
+metadata:
+  annotations:
+    meta.upbound.io/example-id: email/v1alpha1/emailsendingsubdomain
+  labels:
+    testing.upbound.io/example-name: example_email_sending_subdomain
+  name: example-email-sending-subdomain
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: sub.example.com
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

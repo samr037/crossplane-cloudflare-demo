@@ -1,0 +1,22 @@
+apiVersion: access.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustAccessGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: access/v1alpha1/zerotrustaccessgroup
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_access_group
+  name: example-zero-trust-access-group
+  namespace: crossplane-system
+spec:
+  forProvider:
+    exclude:
+    - certificate: {}
+    include:
+    - certificate: {}
+    isDefault: true
+    name: Allow devs
+    require:
+    - certificate: {}
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

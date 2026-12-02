@@ -1,0 +1,21 @@
+apiVersion: performance.cloudflare.m.crossplane.io/v1alpha1
+kind: ZoneTracing
+metadata:
+  annotations:
+    meta.upbound.io/example-id: performance/v1alpha1/zonetracing
+  labels:
+    testing.upbound.io/example-name: example_zone_tracing
+  name: example-zone-tracing
+  namespace: crossplane-system
+spec:
+  forProvider:
+    destinations:
+    - x
+    enabled: true
+    forwardContext: true
+    persist: true
+    propagationPolicy: accept
+    samplingRatio: 0
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

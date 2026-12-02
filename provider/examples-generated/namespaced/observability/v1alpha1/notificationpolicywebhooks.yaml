@@ -1,0 +1,19 @@
+apiVersion: observability.cloudflare.m.crossplane.io/v1alpha1
+kind: NotificationPolicyWebhooks
+metadata:
+  annotations:
+    meta.upbound.io/example-id: observability/v1alpha1/notificationpolicywebhooks
+  labels:
+    testing.upbound.io/example-name: example_notification_policy_webhooks
+  name: example-notification-policy-webhooks
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    name: Slack Webhook
+    secretSecretRef:
+      key: example-key
+      name: example-secret
+    url: https://hooks.slack.com/services/Ds3fdBFbV/456464Gdd

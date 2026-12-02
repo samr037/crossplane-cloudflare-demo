@@ -1,0 +1,15 @@
+apiVersion: tls.cloudflare.m.crossplane.io/v1alpha1
+kind: ZoneAutoOriginTlsKex
+metadata:
+  annotations:
+    meta.upbound.io/example-id: tls/v1alpha1/zoneautoorigintlskex
+  labels:
+    testing.upbound.io/example-name: example_zone_auto_origin_tls_kex
+  name: example-zone-auto-origin-tls-kex
+  namespace: crossplane-system
+spec:
+  forProvider:
+    enabled: true
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

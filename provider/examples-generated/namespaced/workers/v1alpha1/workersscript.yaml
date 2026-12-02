@@ -1,0 +1,127 @@
+apiVersion: workers.cloudflare.m.crossplane.io/v1alpha1
+kind: WorkersScript
+metadata:
+  annotations:
+    meta.upbound.io/example-id: workers/v1alpha1/workersscript
+  labels:
+    testing.upbound.io/example-name: example_workers_script
+  name: example-workers-script
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    assets:
+      config:
+        headers: |2
+                  /dashboard/*
+                  X-Frame-Options: DENY
+
+                  /static/*
+                  Access-Control-Allow-Origin: *
+        htmlHandling: auto-trailing-slash
+        notFoundHandling: 404-page
+        redirects: |2
+                  /foo /bar 301
+                  /news/* /blog/:splat
+        runWorkerFirst: []
+        serveDirectly: true
+      jwtSecretRef:
+        key: example-key
+        name: example-secret
+    bindings:
+    - name: MY_ENV_VAR
+      textSecretRef:
+        key: example-key
+        name: example-secret
+      type: plain_text
+    bodyPart: worker.js
+    cacheOptions:
+      crossVersionCache: true
+      enabled: true
+    codeUpdateStrategy:
+      mode: immediate
+    compatibilityDate: "2021-01-01T00:00:00Z"
+    compatibilityFlags:
+    - nodejs_compat
+    exports:
+      Admin:
+        cache:
+          enabled: true
+        renamed_to: renamed_to
+        state: created
+        storage: sqlite
+        transfer_from: transfer_from
+        transferred_to: transferred_to
+        type: worker
+      default:
+        cache:
+          enabled: false
+        renamed_to: renamed_to
+        state: created
+        storage: sqlite
+        transfer_from: transfer_from
+        transferred_to: transferred_to
+        type: worker
+    files:
+      module.wasm:
+        content_base64: AGFzbQEAAAA=
+        content_type: application/wasm
+    keepAssets: false
+    keepBindings:
+    - string
+    limits:
+      cpuMs: 50
+      subrequests: 1000
+    logpush: false
+    mainModule: worker.js
+    migrations:
+      deletedClasses:
+      - string
+      newClasses:
+      - string
+      newSqliteClasses:
+      - string
+      newTag: v2
+      oldTag: v1
+      renamedClasses:
+      - from: from
+        to: to
+      transferredClasses:
+      - from: from
+        fromScript: from_script
+        to: to
+    observability:
+      enabled: true
+      headSamplingRate: 0.1
+      issues:
+        enabled: true
+      logs:
+        destinations:
+        - cloudflare
+        enabled: true
+        headSamplingRate: 0.1
+        invocationLogs: true
+        persist: true
+      redact_query_string: false
+      traces:
+        destinations:
+        - cloudflare
+        enabled: true
+        headSamplingRate: 0.1
+        persist: true
+    packageDependencies:
+    - installedVersion: 4.17.22
+      name: lodash
+      packageJsonVersion: ^4.17.21
+    placement:
+      mode: smart
+    scriptName: this-is_my_script-01
+    tags:
+    - string
+    tailConsumers:
+    - environment: production
+      namespace: my-namespace
+      service: my-log-consumer
+    usageModel: standard

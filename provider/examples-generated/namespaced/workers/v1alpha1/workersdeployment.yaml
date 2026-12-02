@@ -1,0 +1,23 @@
+apiVersion: workers.cloudflare.m.crossplane.io/v1alpha1
+kind: WorkersDeployment
+metadata:
+  annotations:
+    meta.upbound.io/example-id: workers/v1alpha1/workersdeployment
+  labels:
+    testing.upbound.io/example-name: example_workers_deployment
+  name: example-workers-deployment
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    annotations:
+      workersMessage: Deploy bug fix.
+    codeUpdateStrategy:
+      mode: immediate
+    scriptName: this-is_my_script-01
+    strategy: percentage
+    versions:
+    - percentage: 100
+      versionId: 023e105f-2a42-4f8b-a1c1-73f6a2a30c0f

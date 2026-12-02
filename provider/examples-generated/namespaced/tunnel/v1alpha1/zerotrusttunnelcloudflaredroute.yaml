@@ -1,0 +1,22 @@
+apiVersion: tunnel.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustTunnelCloudflaredRoute
+metadata:
+  annotations:
+    meta.upbound.io/example-id: tunnel/v1alpha1/zerotrusttunnelcloudflaredroute
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_tunnel_cloudflared_route
+  name: example-zero-trust-tunnel-cloudflared-route
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    comment: Example comment for this route.
+    network: 172.16.0.0/16
+    tunnelIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    virtualNetworkIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

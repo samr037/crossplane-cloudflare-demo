@@ -1,0 +1,56 @@
+apiVersion: devices.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustDeviceDefaultProfile
+metadata:
+  annotations:
+    meta.upbound.io/example-id: devices/v1alpha1/zerotrustdevicedefaultprofile
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_device_default_profile
+  name: example-zero-trust-device-default-profile
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    allowModeSwitch: true
+    allowUpdates: true
+    allowedToLeave: true
+    autoConnect: 0
+    captivePortal: 180
+    disableAutoFallback: true
+    dnsSearchSuffixes:
+    - description: Example internal domains
+      suffix: internal.corp
+    enableDeviceCredentialAuthentication: false
+    exclude:
+    - address: 192.0.2.0/24
+      description: Exclude testing domains from the tunnel
+    excludeOfficeIps: true
+    globalAcceleration:
+      allowManualOverride: true
+      apiEndpoints:
+      - 198.51.100.1:443
+      autoswitch: true
+      enabled: true
+      masqueEndpoints:
+      - 198.51.100.1:443
+      wireguardEndpoints:
+      - 198.51.100.1:2408
+    include:
+    - address: 192.0.2.0/24
+      description: Include testing domains in the tunnel
+    lanAllowMinutes: 30
+    lanAllowSubnetSize: 24
+    registerInterfaceIpWithDns: true
+    sccmVpnBoundarySupport: false
+    serviceModeV2:
+      mode: proxy
+      port: 3000
+    supportUrl: https://1.1.1.1/help
+    switchLocked: true
+    tunnelProtocol: wireguard
+    uninstallProtection: false
+    virtualNetworks:
+      allowed:
+      - f174e90a-fafe-4643-bbbc-4a0ed4fc8415
+      default: f174e90a-fafe-4643-bbbc-4a0ed4fc8415

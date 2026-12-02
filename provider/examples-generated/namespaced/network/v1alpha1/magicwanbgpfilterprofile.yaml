@@ -1,0 +1,19 @@
+apiVersion: network.cloudflare.m.crossplane.io/v1alpha1
+kind: MagicWanBgpFilterProfile
+metadata:
+  annotations:
+    meta.upbound.io/example-id: network/v1alpha1/magicwanbgpfilterprofile
+  labels:
+    testing.upbound.io/example-name: example_magic_wan_bgp_filter_profile
+  name: example-magic-wan-bgp-filter-profile
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    description: Allowed corporate subnets from on-premises
+    matchAction: allow
+    name: Allowed On-Prem Imports
+    targets:
+    - 10.0.0.0/8{8,32}

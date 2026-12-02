@@ -1,0 +1,22 @@
+# Three Cloudflare identities. The Secrets are NOT in git: create them with
+# External Secrets or SOPS (key "credentials": {"api_token":"..."}).
+#   default         resources (DNS, Zero Trust, Workers, R2...)
+#   iam             user API tokens (dashboard-created token, "API Tokens: Edit")
+#   account-tokens  account API tokens (dashboard-created, account "API Tokens: Edit")
+apiVersion: cloudflare.m.crossplane.io/v1beta1
+kind: ProviderConfig
+metadata: { name: default, namespace: cloudflare }
+spec:
+  credentials: { source: Secret, secretRef: { name: cloudflare-default, namespace: cloudflare, key: credentials } }
+---
+apiVersion: cloudflare.m.crossplane.io/v1beta1
+kind: ProviderConfig
+metadata: { name: iam, namespace: cloudflare }
+spec:
+  credentials: { source: Secret, secretRef: { name: cloudflare-user-tokens, namespace: cloudflare, key: credentials } }
+---
+apiVersion: cloudflare.m.crossplane.io/v1beta1
+kind: ProviderConfig
+metadata: { name: account-tokens, namespace: cloudflare }
+spec:
+  credentials: { source: Secret, secretRef: { name: cloudflare-account-tokens, namespace: cloudflare, key: credentials } }

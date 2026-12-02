@@ -1,0 +1,16 @@
+apiVersion: tunnel.cloudflare.m.crossplane.io/v1alpha1
+kind: ZeroTrustConnectivitySettings
+metadata:
+  annotations:
+    meta.upbound.io/example-id: tunnel/v1alpha1/zerotrustconnectivitysettings
+  labels:
+    testing.upbound.io/example-name: example_zero_trust_connectivity_settings
+  name: example-zero-trust-connectivity-settings
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    icmpProxyEnabled: true
+    offrampWarpEnabled: true

@@ -1,0 +1,16 @@
+apiVersion: security.cloudflare.m.crossplane.io/v1alpha1
+kind: RuleListItem
+metadata:
+  annotations:
+    meta.upbound.io/example-id: security/v1alpha1/rulelistitem
+  labels:
+    testing.upbound.io/example-name: example_list_item
+  name: example-list-item
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    ip: 10.0.0.1
+    listId: 2c0fc9fa937b11eaa1b71c4d701ab86e

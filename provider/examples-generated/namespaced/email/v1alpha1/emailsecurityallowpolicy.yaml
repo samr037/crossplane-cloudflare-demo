@@ -1,0 +1,26 @@
+apiVersion: email.cloudflare.m.crossplane.io/v1alpha1
+kind: EmailSecurityAllowPolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: email/v1alpha1/emailsecurityallowpolicy
+  labels:
+    testing.upbound.io/example-name: example_email_security_allow_policy
+  name: example-email-security-allow-policy
+  namespace: crossplane-system
+spec:
+  forProvider:
+    accountIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    comments: Trust all messages send from test@example.com
+    expiresAt: "2027-01-01T00:00:00Z"
+    isAcceptableSender: false
+    isExemptRecipient: false
+    isRecipient: false
+    isRegex: false
+    isSender: true
+    isSpoof: false
+    isTrustedSender: true
+    pattern: test@example.com
+    patternType: EMAIL
+    verifySender: true

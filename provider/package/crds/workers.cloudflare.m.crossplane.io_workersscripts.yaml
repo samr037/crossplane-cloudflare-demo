@@ -1,0 +1,3076 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: workersscripts.workers.cloudflare.m.crossplane.io
+spec:
+  group: workers.cloudflare.m.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - cloudflare
+    kind: WorkersScript
+    listKind: WorkersScriptList
+    plural: workersscripts
+    singular: workersscript
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: WorkersScript is the Schema for the WorkersScripts API. Accepted
+          Permissions Workers Scripts ReadWorkers Scripts WriteIndividual Workers
+          AdminIndividual Workers Content Read-OnlyIndividual Workers EditorWorkers
+          AdminWorkers Content Read-OnlyWorkers EditorWorkers Tail Read
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: WorkersScriptSpec defines the desired state of WorkersScript
+            properties:
+              forProvider:
+                properties:
+                  accountId:
+                    description: |-
+                      (String) Identifier.
+                      Identifier.
+                    type: string
+                  accountIdRef:
+                    description: Reference to a Account in iam to populate accountId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  accountIdSelector:
+                    description: Selector for a Account in iam to populate accountId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  annotations:
+                    description: (Attributes) Annotations for the version created
+                      by this upload. (see below for nested schema)
+                    properties:
+                      workersMessage:
+                        description: |-
+                          readable message about the version. Truncated to 1000 bytes if longer.
+                          Human-readable message about the version. Truncated to 1000 bytes if longer.
+                        type: string
+                      workersTag:
+                        description: |-
+                          provided identifier for the version. Maximum 100 bytes.
+                          User-provided identifier for the version. Maximum 100 bytes.
+                        type: string
+                    type: object
+                  assets:
+                    description: (Attributes) Configuration for assets within a Worker.
+                      (see below for nested schema)
+                    properties:
+                      config:
+                        description: (Attributes) Configuration for assets within
+                          a Worker. (see below for nested schema)
+                        properties:
+                          basePath:
+                            description: |-
+                              (String) The public URL path prefix under which assets are served. A null request value resets it to /; responses represent the root as /. All versions in a gradual deployment must use the same canonical value. To change it, first deploy the version containing the change at 100%.
+                              The public URL path prefix under which assets are served. A null request value resets it to `/`; responses represent the root as `/`. All versions in a gradual deployment must use the same canonical value. To change it, first deploy the version containing the change at 100%.
+                            type: string
+                          headers:
+                            description: |-
+                              (String) The contents of a _headers file (used to attach custom headers on asset responses).
+                              The contents of a _headers file (used to attach custom headers on asset responses).
+                            type: string
+                          htmlHandling:
+                            description: |-
+                              trailing-slash", "force-trailing-slash", "drop-trailing-slash", "none".
+                              Determines the redirects and rewrites of requests for HTML content.
+                              Available values: "auto-trailing-slash", "force-trailing-slash", "drop-trailing-slash", "none".
+                            type: string
+                          notFoundHandling:
+                            description: |-
+                              page", "single-page-application".
+                              Determines the response when a request does not match a static asset, and there is no Worker script.
+                              Available values: "none", "404-page", "single-page-application".
+                            type: string
+                          redirects:
+                            description: |-
+                              (String) The contents of a _redirects file (used to apply redirects or proxy paths ahead of asset serving).
+                              The contents of a _redirects file (used to apply redirects or proxy paths ahead of asset serving).
+                            type: string
+                          runWorkerFirst:
+                            description: |-
+                              negative rule must be provided, and negative rules have higher precedence than non-negative rules.
+                              When a boolean true, requests will always invoke the Worker script. Otherwise, attempt to serve an asset matching the request, falling back to the Worker script. When a list of strings, contains path rules to control routing to either the Worker or assets. Glob (*) and negative (!) rules are supported. Rules must start with either '/' or '!/'. At least one non-negative rule must be provided, and negative rules have higher precedence than non-negative rules.
+                            x-kubernetes-preserve-unknown-fields: true
+                          serveDirectly:
+                            description: |-
+                              (Boolean, Deprecated) When true and the incoming request matches an asset, that will be served instead of invoking the Worker script. When false, requests will always invoke the Worker script.
+                              When true and the incoming request matches an asset, that will be served instead of invoking the Worker script. When false, requests will always invoke the Worker script.
+                            type: boolean
+                        type: object
+                      directory:
+                        description: |-
+                          (String) Path to the directory containing asset files to upload.
+                          Path to the directory containing asset files to upload.
+                        type: string
+                      jwtSecretRef:
+                        description: |-
+                          (String, Sensitive) Token provided upon successful upload of all files from a registered manifest.
+                          Token provided upon successful upload of all files from a registered manifest.
+                        properties:
+                          key:
+                            type: string
+                          name:
+                            description: Name of the secret.
+                            type: string
+                        required:
+                        - key
+                        - name
+                        type: object
+                    type: object
+                  bindings:
+                    description: upload-metadata/#bindings. (see below for nested
+                      schema)
+                    items:
+                      properties:
+                        algorithm:
+                          description: |-
+                            specific key parameters. Learn more.
+                            Algorithm-specific key parameters. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#algorithm).
+                          type: string
+                        allowedDestinationAddresses:
+                          description: |-
+                            (List of String) List of allowed destination addresses.
+                            List of allowed destination addresses.
+                          items:
+                            type: string
+                          type: array
+                        allowedSenderAddresses:
+                          description: |-
+                            (List of String) List of allowed sender addresses.
+                            List of allowed sender addresses.
+                          items:
+                            type: string
+                          type: array
+                        appId:
+                          description: |-
+                            (String) ID of the Flagship app to bind to for feature flag evaluation.
+                            ID of the Flagship app to bind to for feature flag evaluation.
+                          type: string
+                        bucketName:
+                          description: |-
+                            (String) R2 bucket to bind to.
+                            R2 bucket to bind to.
+                          type: string
+                        certificateId:
+                          description: |-
+                            (String) Identifier of the certificate to bind to.
+                            Identifier of the certificate to bind to.
+                          type: string
+                        className:
+                          description: |-
+                            (String) The exported class name of the Durable Object.
+                            The exported class name of the Durable Object.
+                          type: string
+                        databaseId:
+                          description: |-
+                            (String) Identifier of the D1 database to bind to.
+                            Identifier of the D1 database to bind to.
+                          type: string
+                        dataset:
+                          description: |-
+                            (String) The name of the dataset to bind to.
+                            The name of the dataset to bind to.
+                          type: string
+                        destinationAddress:
+                          description: |-
+                            (String) Destination address for the email.
+                            Destination address for the email.
+                          type: string
+                        dispatchNamespace:
+                          description: |-
+                            (String) The dispatch namespace the Durable Object script belongs to.
+                            The dispatch namespace the Durable Object script belongs to.
+                          type: string
+                        entrypoint:
+                          description: |-
+                            (String) Entrypoint to invoke on the target Worker.
+                            Entrypoint to invoke on the target Worker.
+                          type: string
+                        environment:
+                          description: |-
+                            (String) The environment of the script_name to bind to.
+                            The environment of the script_name to bind to.
+                          type: string
+                        format:
+                          description: |-
+                            (String) Data format of the key. Learn more.
+                            Available values: "raw", "pkcs8", "spki", "jwk".
+                            Data format of the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#format).
+                            Available values: "raw", "pkcs8", "spki", "jwk".
+                          type: string
+                        id:
+                          description: |-
+                            (String) Name of the script, used in URLs and route configuration.
+                            Identifier of the D1 database to bind to.
+                          type: string
+                        indexName:
+                          description: |-
+                            (String) Name of the Vectorize index to bind to.
+                            Name of the Vectorize index to bind to.
+                          type: string
+                        instanceName:
+                          description: |-
+                            chosen instance name. Must exist at deploy time. The worker can search, chat, update, and manage items/jobs on this instance.
+                            The user-chosen instance name. Must exist at deploy time. The worker can search, chat, update, and manage items/jobs on this instance.
+                          type: string
+                        json:
+                          description: |-
+                            (String) JSON data to use.
+                            JSON data to use.
+                          type: string
+                        jurisdiction:
+                          description: |-
+                            high", "us".
+                            The [jurisdiction](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the R2 bucket.
+                            Available values: "eu", "fedramp", "fedramp-high", "us".
+                          type: string
+                        keyBase64SecretRef:
+                          description: |-
+                            encoded key data. Required if format is "raw", "pkcs8", or "spki".
+                            Base64-encoded key data. Required if `format` is "raw", "pkcs8", or "spki".
+                          properties:
+                            key:
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          type: object
+                        keyJwkSecretRef:
+                          description: |-
+                            (String, Sensitive) Key data in JSON Web Key format. Required if format is "jwk".
+                            Key data in [JSON Web Key](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#json_web_key) format. Required if `format` is "jwk".
+                          properties:
+                            key:
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          type: object
+                        name:
+                          description: |-
+                            (String) A JavaScript variable name for the binding.
+                            A JavaScript variable name for the binding.
+                          type: string
+                        namespace:
+                          description: |-
+                            (String) The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+                            The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+                          type: string
+                        namespaceId:
+                          description: |-
+                            (String) Namespace identifier tag.
+                            Namespace identifier tag.
+                          type: string
+                        networkId:
+                          description: |-
+                            (String) Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+                            Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+                          type: string
+                        oldName:
+                          description: |-
+                            (String) The old name of the inherited binding. If set, the binding will be renamed from old_name to name in the new version. If not set, the binding will keep the same name between versions.
+                            The old name of the inherited binding. If set, the binding will be renamed from `old_name` to `name` in the new version. If not set, the binding will keep the same name between versions.
+                          type: string
+                        outbound:
+                          description: (Attributes) Outbound worker. (see below for
+                            nested schema)
+                          properties:
+                            params:
+                              description: |-
+                                (List of String) Pass information from the Dispatch Worker to the Outbound Worker through the parameters.
+                                Pass information from the Dispatch Worker to the Outbound Worker through the parameters.
+                              items:
+                                type: string
+                              type: array
+                            worker:
+                              description: (Attributes) Outbound worker. (see below
+                                for nested schema)
+                              properties:
+                                environment:
+                                  description: |-
+                                    (String) The environment of the script_name to bind to.
+                                    Environment of the outbound worker.
+                                  type: string
+                                service:
+                                  description: |-
+                                    (String) Name of Worker to bind to.
+                                    Name of the outbound worker.
+                                  type: string
+                              type: object
+                          type: object
+                        part:
+                          description: |-
+                            (String) The name of the file containing the data content. Only accepted for service worker syntax Workers.
+                            The name of the file containing the data content. Only accepted for `service worker syntax` Workers.
+                          type: string
+                        pipeline:
+                          description: |-
+                            (String) Name of the Pipeline to bind to.
+                            Name of the Pipeline to bind to.
+                          type: string
+                        queueName:
+                          description: |-
+                            (String) Name of the Queue to bind to.
+                            Name of the Queue to bind to.
+                          type: string
+                        retry:
+                          description: (Attributes) Retry policy for calls made to
+                            the Durable Object through this binding. Omitted or null
+                            properties use the runtime defaults. These limits are
+                            upper bounds and do not enable retries for otherwise ineligible
+                            calls. (see below for nested schema)
+                          properties:
+                            maxAttempts:
+                              description: |-
+                                (Number) Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
+                                Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
+                              type: number
+                            timeoutMs:
+                              description: |-
+                                (Number) Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
+                                Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
+                              type: number
+                          type: object
+                        scriptName:
+                          description: |-
+                            (String) Name of the script, used in URLs and route configuration.
+                            The script where the Durable Object is defined, if it is external to this Worker.
+                          type: string
+                        secretName:
+                          description: |-
+                            (String) Name of the secret in the store.
+                            Name of the secret in the store.
+                          type: string
+                        service:
+                          description: |-
+                            (String) Name of Worker to bind to.
+                            Name of Worker to bind to.
+                          type: string
+                        serviceId:
+                          description: |-
+                            (String) Identifier of the VPC service to bind to.
+                            Identifier of the VPC service to bind to.
+                          type: string
+                        simple:
+                          description: (Attributes) A simple rate limit. (see below
+                            for nested schema)
+                          properties:
+                            limit:
+                              description: |-
+                                (Number) The rate limit value.
+                                The rate limit value.
+                              type: number
+                            mitigationTimeout:
+                              description: |-
+                                zero.
+                                Duration in seconds to apply the mitigation action after the rate limit is exceeded. Valid values are 0 (disabled), 10, or multiples of 60 up to 86400. Must be greater than or equal to the period when non-zero.
+                              type: number
+                            period:
+                              description: |-
+                                (Number) The rate limit period in seconds.
+                                The rate limit period in seconds.
+                              type: number
+                          type: object
+                        storeId:
+                          description: |-
+                            (String) ID of the store containing the secret.
+                            ID of the store containing the secret.
+                          type: string
+                        stream:
+                          description: |-
+                            (String) ID of a K2 stream owned by the account deploying the Worker.
+                            ID of a K2 stream owned by the account deploying the Worker.
+                          type: string
+                        textSecretRef:
+                          description: |-
+                            (String, Sensitive) The text value to use.
+                            The text value to use.
+                          properties:
+                            key:
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          type: object
+                        tunnelId:
+                          description: |-
+                            (String) UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
+                            UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
+                          type: string
+                        type:
+                          description: |-
+                            (String) The kind of resource that the binding provides.
+                            Available values: "ai", "ai_search", "ai_search_namespace", "messaging", "analytics_engine", "artifacts", "assets", "browser", "d1", "data_blob", "dispatch_namespace", "durable_object_namespace", "hyperdrive", "inherit", "images", "json", "kv_namespace", "media", "mtls_certificate", "plain_text", "pipelines", "k2", "queue", "ratelimit", "r2_bucket", "secret_text", "send_email", "service", "text_blob", "vectorize", "version_metadata", "secrets_store_secret", "flagship", "secret_key", "workflow", "wasm_module", "vpc_service", "vpc_network".
+                            The kind of resource that the binding provides.
+                            Available values: "ai", "ai_search", "ai_search_namespace", "messaging", "analytics_engine", "artifacts", "assets", "browser", "d1", "data_blob", "dispatch_namespace", "durable_object_namespace", "hyperdrive", "inherit", "images", "json", "kv_namespace", "media", "mtls_certificate", "plain_text", "pipelines", "k2", "queue", "ratelimit", "r2_bucket", "secret_text", "send_email", "service", "text_blob", "vectorize", "version_metadata", "secrets_store_secret", "flagship", "secret_key", "workflow", "wasm_module", "vpc_service", "vpc_network".
+                          type: string
+                        usages:
+                          description: |-
+                            (Set of String) Allowed operations with the key. Learn more.
+                            Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
+                          items:
+                            type: string
+                          type: array
+                          x-kubernetes-list-type: set
+                        versionId:
+                          description: |-
+                            (String) Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under /accounts/{account_id}/workers/workers/{worker_id}/versions accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
+                            Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
+                          type: string
+                        workflowName:
+                          description: |-
+                            (String) Name of the Workflow to bind to.
+                            Name of the Workflow to bind to.
+                          type: string
+                      type: object
+                    type: array
+                  bindingsInherit:
+                    description: |-
+                      (String) When set to "strict", the upload will fail with error 10057 if any inherit type bindings cannot be resolved against the latest uploaded version of the Worker, which may not be the deployed version. Without this, unresolvable inherit bindings are silently dropped.
+                      Available values: "strict".
+                      When set to "strict", the upload will fail with error 10057 if any `inherit` type bindings cannot be resolved against the latest uploaded version of the Worker, which may not be the deployed version. Without this, unresolvable inherit bindings are silently dropped.
+                      Available values: "strict".
+                    type: string
+                  bodyPart:
+                    description: |-
+                      (String) Name of the uploaded file that contains the script (e.g. the file adding a listener to the fetch event). Indicates a service worker syntax Worker.
+                      Name of the uploaded file that contains the script (e.g. the file adding a listener to the `fetch` event). Indicates a `service worker syntax` Worker.
+                    type: string
+                  cacheOptions:
+                    description: |-
+                      (Attributes) Global CacheW configuration for the Worker. When caching is on,
+                      the platform provisions a cloudflare.app zone for the Worker.
+                      A type: worker entry in the exports map can override this
+                      value for a single entrypoint. (see below for nested schema)
+                    properties:
+                      crossVersionCache:
+                        description: |-
+                          (Boolean) Whether cached responses are shared across Worker version
+                          uploads. This is independent of enabled. It can stay true
+                          while caching is off, so the preference survives turning
+                          caching off and back on.
+                          Whether cached responses are shared across Worker version
+                          uploads. This is independent of `enabled`. It can stay true
+                          while caching is off, so the preference survives turning
+                          caching off and back on.
+                        type: boolean
+                      enabled:
+                        description: |-
+                          (Boolean) Whether caching is enabled for this Worker.
+                          Whether caching is enabled for this Worker.
+                        type: boolean
+                    type: object
+                  codeUpdateStrategy:
+                    description: (Attributes) Choose whether to apply Durable Object
+                      code updates immediately or defer them. When omitted, the default
+                      strategy applies. (see below for nested schema)
+                    properties:
+                      maxDelay:
+                        description: |-
+                          (Number) Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+                          Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+                        type: number
+                      mode:
+                        description: |-
+                          (String) Apply Durable Object code updates immediately.
+                          Available values: "immediate", "deferred".
+                          Apply Durable Object code updates immediately.
+                          Available values: "immediate", "deferred".
+                        type: string
+                    type: object
+                  compatibilityDate:
+                    description: |-
+                      (String) Date indicating targeted support in the Workers runtime. Backwards incompatible fixes to the runtime following this date will not affect this Worker.
+                      Date indicating targeted support in the Workers runtime. Backwards incompatible fixes to the runtime following this date will not affect this Worker.
+                    type: string
+                  compatibilityFlags:
+                    description: |-
+                      (Set of String) Flags that enable or disable certain features in the Workers runtime. Used to enable upcoming features or opt in or out of specific changes not included in a compatibility_date.
+                      Flags that enable or disable certain features in the Workers runtime. Used to enable upcoming features or opt in or out of specific changes not included in a `compatibility_date`.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  content:
+                    description: |-
+                      (String) Module or Service Worker contents of the Worker. Conflicts with content_file.
+                      Module or Service Worker contents of the Worker. Conflicts with `content_file`.
+                    type: string
+                  contentFile:
+                    description: |-
+                      (String) Path to a file containing the Module or Service Worker contents of the Worker. Conflicts with content. Must be paired with content_sha256.
+                      Path to a file containing the Module or Service Worker contents of the Worker. Conflicts with `content`. Must be paired with `content_sha256`.
+                    type: string
+                  contentSha256:
+                    description: |-
+                      256 hash of the Worker contents. Used to trigger updates when source code changes. Must be provided when content_file is specified.
+                      SHA-256 hash of the Worker contents. Used to trigger updates when source code changes. Must be provided when `content_file` is specified.
+                    type: string
+                  contentType:
+                    description: |-
+                      Type of the Worker. Required if uploading a non-JavaScript Worker (e.g. "text/x-python").
+                      Content-Type of the Worker. Required if uploading a non-JavaScript Worker (e.g. "text/x-python").
+                    type: string
+                  exports:
+                    additionalProperties:
+                      properties:
+                        cache:
+                          description: entrypoint cache override. When present, this
+                            overrides the top-level cache_options for this specific
+                            entrypoint. (see below for nested schema)
+                          properties:
+                            enabled:
+                              description: |-
+                                (Boolean) Whether caching is enabled for this Worker.
+                                Whether caching is enabled for this entrypoint.
+                              type: boolean
+                          type: object
+                        type:
+                          description: |-
+                            (String) The kind of resource that the binding provides.
+                            Available values: "ai", "ai_search", "ai_search_namespace", "messaging", "analytics_engine", "artifacts", "assets", "browser", "d1", "data_blob", "dispatch_namespace", "durable_object_namespace", "hyperdrive", "inherit", "images", "json", "kv_namespace", "media", "mtls_certificate", "plain_text", "pipelines", "k2", "queue", "ratelimit", "r2_bucket", "secret_text", "send_email", "service", "text_blob", "vectorize", "version_metadata", "secrets_store_secret", "flagship", "secret_key", "workflow", "wasm_module", "vpc_service", "vpc_network".
+                            The kind of entrypoint. A `type: worker` entry overrides the top-level `cache_options` for this specific entrypoint.
+                          type: string
+                      type: object
+                    description: entrypoint export configuration. Keys are the export
+                      names; values describe the entrypoint's kind and per-entrypoint
+                      cache behavior. (see below for nested schema)
+                    type: object
+                  files:
+                    additionalProperties:
+                      properties:
+                        contentBase64:
+                          description: |-
+                            encoded file content.
+                            Base64-encoded file content.
+                          type: string
+                        contentFile:
+                          description: |-
+                            (String) Path to a file containing the Module or Service Worker contents of the Worker. Conflicts with content. Must be paired with content_sha256.
+                            Path to the file content.
+                          type: string
+                        contentType:
+                          description: |-
+                            Type of the Worker. Required if uploading a non-JavaScript Worker (e.g. "text/x-python").
+                            Content type of the file, such as `application/wasm`, `text/plain`, or `application/octet-stream`.
+                          type: string
+                      type: object
+                    description: (Attributes Map) Additional modules and data files
+                      to include in the multipart Worker upload. Map keys are multipart
+                      part names referenced by binding part values and module imports.
+                      (see below for nested schema)
+                    type: object
+                  force:
+                    description: |-
+                      (Boolean) If true, delete the Worker even when other Workers still reference it. Service bindings in those Workers may be left broken. Durable Object namespaces implemented by the deleted Worker are deleted even if other Workers reference them.
+                      If true, delete the Worker even when other Workers still reference it. Service bindings in those Workers may be left broken. Durable Object namespaces implemented by the deleted Worker are deleted even if other Workers reference them.
+                    type: boolean
+                  keepAssets:
+                    description: |-
+                      (Boolean) Retain assets which exist for a previously uploaded Worker version; used in lieu of providing a completion token. An explicit assets upload takes precedence over keep_assets.
+                      Retain assets which exist for a previously uploaded Worker version; used in lieu of providing a completion token. An explicit `assets` upload takes precedence over `keep_assets`.
+                    type: boolean
+                  keepBindings:
+                    description: |-
+                      (Set of String) List of binding types to keep from previous_upload.
+                      List of binding types to keep from previous_upload.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  limits:
+                    description: (Attributes) Limits to apply for this Worker. (see
+                      below for nested schema)
+                    properties:
+                      cpuMs:
+                        description: |-
+                          (Number) The amount of CPU time this Worker can use in milliseconds.
+                          The amount of CPU time this Worker can use in milliseconds.
+                        type: number
+                      subrequests:
+                        description: |-
+                          (Number) The number of subrequests this Worker can make per request.
+                          The number of subrequests this Worker can make per request.
+                        type: number
+                    type: object
+                  logpush:
+                    description: |-
+                      (Boolean) Whether Logpush is turned on for the Worker.
+                      Whether Logpush is turned on for the Worker.
+                    type: boolean
+                  mainModule:
+                    description: |-
+                      (String) Name of the uploaded file that contains the main module (e.g. the file exporting a fetch handler). Indicates a module syntax Worker.
+                      Name of the uploaded file that contains the main module (e.g. the file exporting a `fetch` handler). Indicates a `module syntax` Worker.
+                    type: string
+                  migrations:
+                    description: (Attributes) Migrations to apply for Durable Objects
+                      associated with this Worker. (see below for nested schema)
+                    properties:
+                      deletedClasses:
+                        description: |-
+                          (List of String) A list of classes to delete Durable Object namespaces from.
+                          A list of classes to delete Durable Object namespaces from.
+                        items:
+                          type: string
+                        type: array
+                      newClasses:
+                        description: |-
+                          (List of String) A list of classes to create Durable Object namespaces from.
+                          A list of classes to create Durable Object namespaces from.
+                        items:
+                          type: string
+                        type: array
+                      newSqliteClasses:
+                        description: |-
+                          (List of String) A list of classes to create Durable Object namespaces with SQLite from.
+                          A list of classes to create Durable Object namespaces with SQLite from.
+                        items:
+                          type: string
+                        type: array
+                      newTag:
+                        description: |-
+                          (String) Tag to set as the latest migration tag.
+                          Tag to set as the latest migration tag.
+                        type: string
+                      oldTag:
+                        description: |-
+                          (String) Tag used to verify against the latest migration tag for this Worker. If they don't match, the upload is rejected.
+                          Tag used to verify against the latest migration tag for this Worker. If they don't match, the upload is rejected.
+                        type: string
+                      renamedClasses:
+                        description: (Attributes List) A list of classes with Durable
+                          Object namespaces that were renamed. (see below for nested
+                          schema)
+                        items:
+                          properties:
+                            from:
+                              description: (String)
+                              type: string
+                            to:
+                              description: (String)
+                              type: string
+                          type: object
+                        type: array
+                      steps:
+                        description: (Attributes List) Migrations to apply in order.
+                          (see below for nested schema)
+                        items:
+                          properties:
+                            deletedClasses:
+                              description: |-
+                                (List of String) A list of classes to delete Durable Object namespaces from.
+                                A list of classes to delete Durable Object namespaces from.
+                              items:
+                                type: string
+                              type: array
+                            newClasses:
+                              description: |-
+                                (List of String) A list of classes to create Durable Object namespaces from.
+                                A list of classes to create Durable Object namespaces from.
+                              items:
+                                type: string
+                              type: array
+                            newSqliteClasses:
+                              description: |-
+                                (List of String) A list of classes to create Durable Object namespaces with SQLite from.
+                                A list of classes to create Durable Object namespaces with SQLite from.
+                              items:
+                                type: string
+                              type: array
+                            renamedClasses:
+                              description: (Attributes List) A list of classes with
+                                Durable Object namespaces that were renamed. (see
+                                below for nested schema)
+                              items:
+                                properties:
+                                  from:
+                                    description: (String)
+                                    type: string
+                                  to:
+                                    description: (String)
+                                    type: string
+                                type: object
+                              type: array
+                            transferredClasses:
+                              description: (Attributes List) A list of transfers for
+                                Durable Object namespaces from a different Worker
+                                and class to a class defined in this Worker. (see
+                                below for nested schema)
+                              items:
+                                properties:
+                                  from:
+                                    description: (String)
+                                    type: string
+                                  fromScript:
+                                    description: (String)
+                                    type: string
+                                  to:
+                                    description: (String)
+                                    type: string
+                                type: object
+                              type: array
+                          type: object
+                        type: array
+                      transferredClasses:
+                        description: (Attributes List) A list of transfers for Durable
+                          Object namespaces from a different Worker and class to a
+                          class defined in this Worker. (see below for nested schema)
+                        items:
+                          properties:
+                            from:
+                              description: (String)
+                              type: string
+                            fromScript:
+                              description: (String)
+                              type: string
+                            to:
+                              description: (String)
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                  observability:
+                    description: (Attributes) Observability settings for the Worker.
+                      (see below for nested schema)
+                    properties:
+                      enabled:
+                        description: |-
+                          (Boolean) Whether caching is enabled for this Worker.
+                          Whether observability is enabled for the Worker.
+                        type: boolean
+                      headSamplingRate:
+                        description: |-
+                          (Number) The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                          The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                        type: number
+                      issues:
+                        description: time Issues settings for the Worker. (see below
+                          for nested schema)
+                        properties:
+                          enabled:
+                            description: |-
+                              (Boolean) Whether caching is enabled for this Worker.
+                              Whether real-time Issues are enabled for the Worker.
+                            type: boolean
+                        type: object
+                      logs:
+                        description: (Attributes) Log settings for the Worker. (see
+                          below for nested schema)
+                        properties:
+                          destinations:
+                            description: |-
+                              (List of String) A list of destinations where logs will be exported to.
+                              A list of destinations where logs will be exported to.
+                            items:
+                              type: string
+                            type: array
+                          enabled:
+                            description: |-
+                              (Boolean) Whether caching is enabled for this Worker.
+                              Whether logs are enabled for the Worker.
+                            type: boolean
+                          headSamplingRate:
+                            description: |-
+                              (Number) The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                              The sampling rate for logs. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                            type: number
+                          invocationLogs:
+                            description: |-
+                              (Boolean) Whether invocation logs are enabled for the Worker.
+                              Whether [invocation logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/#invocation-logs) are enabled for the Worker.
+                            type: boolean
+                          persist:
+                            description: |-
+                              (Boolean) Whether log persistence is enabled for the Worker.
+                              Whether log persistence is enabled for the Worker.
+                            type: boolean
+                        type: object
+                      traces:
+                        description: (Attributes) Trace settings for the Worker. (see
+                          below for nested schema)
+                        properties:
+                          destinations:
+                            description: |-
+                              (List of String) A list of destinations where logs will be exported to.
+                              A list of destinations where traces will be exported to.
+                            items:
+                              type: string
+                            type: array
+                          enabled:
+                            description: |-
+                              (Boolean) Whether caching is enabled for this Worker.
+                              Whether traces are enabled for the Worker.
+                            type: boolean
+                          headSamplingRate:
+                            description: |-
+                              (Number) The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                              The sampling rate for traces. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                            type: number
+                          persist:
+                            description: |-
+                              (Boolean) Whether log persistence is enabled for the Worker.
+                              Whether trace persistence is enabled for the Worker.
+                            type: boolean
+                          propagationPolicy:
+                            description: |-
+                              (String) Controls how inbound trace context (traceparent/tracestate) headers on incoming requests are handled. "authenticated" (default) honors inbound trace context only when accompanied by a valid trace auth token. "accept" unconditionally accepts inbound trace context. Requires the trace propagation feature to be enabled.
+                              Available values: "authenticated", "accept".
+                              Controls how inbound trace context (traceparent/tracestate) headers on incoming requests are handled. "authenticated" (default) honors inbound trace context only when accompanied by a valid trace auth token. "accept" unconditionally accepts inbound trace context. Requires the trace propagation feature to be enabled.
+                              Available values: "authenticated", "accept".
+                            type: string
+                        type: object
+                    type: object
+                  packageDependencies:
+                    description: (Attributes List) The list of npm packages that were
+                      installed and used when this Worker was built. (see below for
+                      nested schema)
+                    items:
+                      properties:
+                        installedVersion:
+                          description: |-
+                            (String) The exact version that was resolved and installed by the package manager.
+                            The exact version that was resolved and installed by the package manager.
+                          type: string
+                        name:
+                          description: |-
+                            (String) A JavaScript variable name for the binding.
+                            The npm package name.
+                          type: string
+                        packageJsonVersion:
+                          description: |-
+                            (String) The version constraint as written in package.json.
+                            The version constraint as written in package.json.
+                          type: string
+                      type: object
+                    type: array
+                  placement:
+                    description: (Attributes) Configuration for Smart Placement. Specify
+                      mode='smart' for Smart Placement, or one of region/hostname/host.
+                      (see below for nested schema)
+                    properties:
+                      mode:
+                        description: |-
+                          (String) Apply Durable Object code updates immediately.
+                          Available values: "immediate", "deferred".
+                          Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
+
+                          Targeted placement mode.
+                          Available values: "smart", "targeted".
+                        type: string
+                    type: object
+                  scriptName:
+                    description: |-
+                      (String) Name of the script, used in URLs and route configuration.
+                      Name of the script, used in URLs and route configuration.
+                    type: string
+                  tailConsumers:
+                    description: (Attributes Set) List of Workers that will consume
+                      logs from the attached Worker. (see below for nested schema)
+                    items:
+                      properties:
+                        environment:
+                          description: |-
+                            (String) The environment of the script_name to bind to.
+                            Optional environment if the Worker utilizes one.
+                          type: string
+                        namespace:
+                          description: |-
+                            (String) The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+                            Optional dispatch namespace the script belongs to.
+                          type: string
+                        service:
+                          description: |-
+                            (String) Name of Worker to bind to.
+                            Name of Worker that is to be the consumer.
+                          type: string
+                      type: object
+                    type: array
+                  usageModel:
+                    description: |-
+                      (String) Usage model for the Worker invocations.
+                      Available values: "standard", "bundled", "unbound".
+                      Usage model for the Worker invocations.
+                      Available values: "standard", "bundled", "unbound".
+                    type: string
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  accountId:
+                    description: |-
+                      (String) Identifier.
+                      Identifier.
+                    type: string
+                  accountIdRef:
+                    description: Reference to a Account in iam to populate accountId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  accountIdSelector:
+                    description: Selector for a Account in iam to populate accountId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  annotations:
+                    description: (Attributes) Annotations for the version created
+                      by this upload. (see below for nested schema)
+                    properties:
+                      workersMessage:
+                        description: |-
+                          readable message about the version. Truncated to 1000 bytes if longer.
+                          Human-readable message about the version. Truncated to 1000 bytes if longer.
+                        type: string
+                      workersTag:
+                        description: |-
+                          provided identifier for the version. Maximum 100 bytes.
+                          User-provided identifier for the version. Maximum 100 bytes.
+                        type: string
+                    type: object
+                  assets:
+                    description: (Attributes) Configuration for assets within a Worker.
+                      (see below for nested schema)
+                    properties:
+                      config:
+                        description: (Attributes) Configuration for assets within
+                          a Worker. (see below for nested schema)
+                        properties:
+                          basePath:
+                            description: |-
+                              (String) The public URL path prefix under which assets are served. A null request value resets it to /; responses represent the root as /. All versions in a gradual deployment must use the same canonical value. To change it, first deploy the version containing the change at 100%.
+                              The public URL path prefix under which assets are served. A null request value resets it to `/`; responses represent the root as `/`. All versions in a gradual deployment must use the same canonical value. To change it, first deploy the version containing the change at 100%.
+                            type: string
+                          headers:
+                            description: |-
+                              (String) The contents of a _headers file (used to attach custom headers on asset responses).
+                              The contents of a _headers file (used to attach custom headers on asset responses).
+                            type: string
+                          htmlHandling:
+                            description: |-
+                              trailing-slash", "force-trailing-slash", "drop-trailing-slash", "none".
+                              Determines the redirects and rewrites of requests for HTML content.
+                              Available values: "auto-trailing-slash", "force-trailing-slash", "drop-trailing-slash", "none".
+                            type: string
+                          notFoundHandling:
+                            description: |-
+                              page", "single-page-application".
+                              Determines the response when a request does not match a static asset, and there is no Worker script.
+                              Available values: "none", "404-page", "single-page-application".
+                            type: string
+                          redirects:
+                            description: |-
+                              (String) The contents of a _redirects file (used to apply redirects or proxy paths ahead of asset serving).
+                              The contents of a _redirects file (used to apply redirects or proxy paths ahead of asset serving).
+                            type: string
+                          runWorkerFirst:
+                            description: |-
+                              negative rule must be provided, and negative rules have higher precedence than non-negative rules.
+                              When a boolean true, requests will always invoke the Worker script. Otherwise, attempt to serve an asset matching the request, falling back to the Worker script. When a list of strings, contains path rules to control routing to either the Worker or assets. Glob (*) and negative (!) rules are supported. Rules must start with either '/' or '!/'. At least one non-negative rule must be provided, and negative rules have higher precedence than non-negative rules.
+                            x-kubernetes-preserve-unknown-fields: true
+                          serveDirectly:
+                            description: |-
+                              (Boolean, Deprecated) When true and the incoming request matches an asset, that will be served instead of invoking the Worker script. When false, requests will always invoke the Worker script.
+                              When true and the incoming request matches an asset, that will be served instead of invoking the Worker script. When false, requests will always invoke the Worker script.
+                            type: boolean
+                        type: object
+                      directory:
+                        description: |-
+                          (String) Path to the directory containing asset files to upload.
+                          Path to the directory containing asset files to upload.
+                        type: string
+                      jwtSecretRef:
+                        description: |-
+                          (String, Sensitive) Token provided upon successful upload of all files from a registered manifest.
+                          Token provided upon successful upload of all files from a registered manifest.
+                        properties:
+                          key:
+                            type: string
+                          name:
+                            description: Name of the secret.
+                            type: string
+                        required:
+                        - key
+                        - name
+                        type: object
+                    type: object
+                  bindings:
+                    description: upload-metadata/#bindings. (see below for nested
+                      schema)
+                    items:
+                      properties:
+                        algorithm:
+                          description: |-
+                            specific key parameters. Learn more.
+                            Algorithm-specific key parameters. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#algorithm).
+                          type: string
+                        allowedDestinationAddresses:
+                          description: |-
+                            (List of String) List of allowed destination addresses.
+                            List of allowed destination addresses.
+                          items:
+                            type: string
+                          type: array
+                        allowedSenderAddresses:
+                          description: |-
+                            (List of String) List of allowed sender addresses.
+                            List of allowed sender addresses.
+                          items:
+                            type: string
+                          type: array
+                        appId:
+                          description: |-
+                            (String) ID of the Flagship app to bind to for feature flag evaluation.
+                            ID of the Flagship app to bind to for feature flag evaluation.
+                          type: string
+                        bucketName:
+                          description: |-
+                            (String) R2 bucket to bind to.
+                            R2 bucket to bind to.
+                          type: string
+                        certificateId:
+                          description: |-
+                            (String) Identifier of the certificate to bind to.
+                            Identifier of the certificate to bind to.
+                          type: string
+                        className:
+                          description: |-
+                            (String) The exported class name of the Durable Object.
+                            The exported class name of the Durable Object.
+                          type: string
+                        databaseId:
+                          description: |-
+                            (String) Identifier of the D1 database to bind to.
+                            Identifier of the D1 database to bind to.
+                          type: string
+                        dataset:
+                          description: |-
+                            (String) The name of the dataset to bind to.
+                            The name of the dataset to bind to.
+                          type: string
+                        destinationAddress:
+                          description: |-
+                            (String) Destination address for the email.
+                            Destination address for the email.
+                          type: string
+                        dispatchNamespace:
+                          description: |-
+                            (String) The dispatch namespace the Durable Object script belongs to.
+                            The dispatch namespace the Durable Object script belongs to.
+                          type: string
+                        entrypoint:
+                          description: |-
+                            (String) Entrypoint to invoke on the target Worker.
+                            Entrypoint to invoke on the target Worker.
+                          type: string
+                        environment:
+                          description: |-
+                            (String) The environment of the script_name to bind to.
+                            The environment of the script_name to bind to.
+                          type: string
+                        format:
+                          description: |-
+                            (String) Data format of the key. Learn more.
+                            Available values: "raw", "pkcs8", "spki", "jwk".
+                            Data format of the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#format).
+                            Available values: "raw", "pkcs8", "spki", "jwk".
+                          type: string
+                        id:
+                          description: |-
+                            (String) Name of the script, used in URLs and route configuration.
+                            Identifier of the D1 database to bind to.
+                          type: string
+                        indexName:
+                          description: |-
+                            (String) Name of the Vectorize index to bind to.
+                            Name of the Vectorize index to bind to.
+                          type: string
+                        instanceName:
+                          description: |-
+                            chosen instance name. Must exist at deploy time. The worker can search, chat, update, and manage items/jobs on this instance.
+                            The user-chosen instance name. Must exist at deploy time. The worker can search, chat, update, and manage items/jobs on this instance.
+                          type: string
+                        json:
+                          description: |-
+                            (String) JSON data to use.
+                            JSON data to use.
+                          type: string
+                        jurisdiction:
+                          description: |-
+                            high", "us".
+                            The [jurisdiction](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the R2 bucket.
+                            Available values: "eu", "fedramp", "fedramp-high", "us".
+                          type: string
+                        keyBase64SecretRef:
+                          description: |-
+                            encoded key data. Required if format is "raw", "pkcs8", or "spki".
+                            Base64-encoded key data. Required if `format` is "raw", "pkcs8", or "spki".
+                          properties:
+                            key:
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          type: object
+                        keyJwkSecretRef:
+                          description: |-
+                            (String, Sensitive) Key data in JSON Web Key format. Required if format is "jwk".
+                            Key data in [JSON Web Key](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#json_web_key) format. Required if `format` is "jwk".
+                          properties:
+                            key:
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          type: object
+                        name:
+                          description: |-
+                            (String) A JavaScript variable name for the binding.
+                            A JavaScript variable name for the binding.
+                          type: string
+                        namespace:
+                          description: |-
+                            (String) The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+                            The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+                          type: string
+                        namespaceId:
+                          description: |-
+                            (String) Namespace identifier tag.
+                            Namespace identifier tag.
+                          type: string
+                        networkId:
+                          description: |-
+                            (String) Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+                            Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+                          type: string
+                        oldName:
+                          description: |-
+                            (String) The old name of the inherited binding. If set, the binding will be renamed from old_name to name in the new version. If not set, the binding will keep the same name between versions.
+                            The old name of the inherited binding. If set, the binding will be renamed from `old_name` to `name` in the new version. If not set, the binding will keep the same name between versions.
+                          type: string
+                        outbound:
+                          description: (Attributes) Outbound worker. (see below for
+                            nested schema)
+                          properties:
+                            params:
+                              description: |-
+                                (List of String) Pass information from the Dispatch Worker to the Outbound Worker through the parameters.
+                                Pass information from the Dispatch Worker to the Outbound Worker through the parameters.
+                              items:
+                                type: string
+                              type: array
+                            worker:
+                              description: (Attributes) Outbound worker. (see below
+                                for nested schema)
+                              properties:
+                                environment:
+                                  description: |-
+                                    (String) The environment of the script_name to bind to.
+                                    Environment of the outbound worker.
+                                  type: string
+                                service:
+                                  description: |-
+                                    (String) Name of Worker to bind to.
+                                    Name of the outbound worker.
+                                  type: string
+                              type: object
+                          type: object
+                        part:
+                          description: |-
+                            (String) The name of the file containing the data content. Only accepted for service worker syntax Workers.
+                            The name of the file containing the data content. Only accepted for `service worker syntax` Workers.
+                          type: string
+                        pipeline:
+                          description: |-
+                            (String) Name of the Pipeline to bind to.
+                            Name of the Pipeline to bind to.
+                          type: string
+                        queueName:
+                          description: |-
+                            (String) Name of the Queue to bind to.
+                            Name of the Queue to bind to.
+                          type: string
+                        retry:
+                          description: (Attributes) Retry policy for calls made to
+                            the Durable Object through this binding. Omitted or null
+                            properties use the runtime defaults. These limits are
+                            upper bounds and do not enable retries for otherwise ineligible
+                            calls. (see below for nested schema)
+                          properties:
+                            maxAttempts:
+                              description: |-
+                                (Number) Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
+                                Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
+                              type: number
+                            timeoutMs:
+                              description: |-
+                                (Number) Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
+                                Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
+                              type: number
+                          type: object
+                        scriptName:
+                          description: |-
+                            (String) Name of the script, used in URLs and route configuration.
+                            The script where the Durable Object is defined, if it is external to this Worker.
+                          type: string
+                        secretName:
+                          description: |-
+                            (String) Name of the secret in the store.
+                            Name of the secret in the store.
+                          type: string
+                        service:
+                          description: |-
+                            (String) Name of Worker to bind to.
+                            Name of Worker to bind to.
+                          type: string
+                        serviceId:
+                          description: |-
+                            (String) Identifier of the VPC service to bind to.
+                            Identifier of the VPC service to bind to.
+                          type: string
+                        simple:
+                          description: (Attributes) A simple rate limit. (see below
+                            for nested schema)
+                          properties:
+                            limit:
+                              description: |-
+                                (Number) The rate limit value.
+                                The rate limit value.
+                              type: number
+                            mitigationTimeout:
+                              description: |-
+                                zero.
+                                Duration in seconds to apply the mitigation action after the rate limit is exceeded. Valid values are 0 (disabled), 10, or multiples of 60 up to 86400. Must be greater than or equal to the period when non-zero.
+                              type: number
+                            period:
+                              description: |-
+                                (Number) The rate limit period in seconds.
+                                The rate limit period in seconds.
+                              type: number
+                          type: object
+                        storeId:
+                          description: |-
+                            (String) ID of the store containing the secret.
+                            ID of the store containing the secret.
+                          type: string
+                        stream:
+                          description: |-
+                            (String) ID of a K2 stream owned by the account deploying the Worker.
+                            ID of a K2 stream owned by the account deploying the Worker.
+                          type: string
+                        textSecretRef:
+                          description: |-
+                            (String, Sensitive) The text value to use.
+                            The text value to use.
+                          properties:
+                            key:
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          type: object
+                        tunnelId:
+                          description: |-
+                            (String) UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
+                            UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
+                          type: string
+                        type:
+                          description: |-
+                            (String) The kind of resource that the binding provides.
+                            Available values: "ai", "ai_search", "ai_search_namespace", "messaging", "analytics_engine", "artifacts", "assets", "browser", "d1", "data_blob", "dispatch_namespace", "durable_object_namespace", "hyperdrive", "inherit", "images", "json", "kv_namespace", "media", "mtls_certificate", "plain_text", "pipelines", "k2", "queue", "ratelimit", "r2_bucket", "secret_text", "send_email", "service", "text_blob", "vectorize", "version_metadata", "secrets_store_secret", "flagship", "secret_key", "workflow", "wasm_module", "vpc_service", "vpc_network".
+                            The kind of resource that the binding provides.
+                            Available values: "ai", "ai_search", "ai_search_namespace", "messaging", "analytics_engine", "artifacts", "assets", "browser", "d1", "data_blob", "dispatch_namespace", "durable_object_namespace", "hyperdrive", "inherit", "images", "json", "kv_namespace", "media", "mtls_certificate", "plain_text", "pipelines", "k2", "queue", "ratelimit", "r2_bucket", "secret_text", "send_email", "service", "text_blob", "vectorize", "version_metadata", "secrets_store_secret", "flagship", "secret_key", "workflow", "wasm_module", "vpc_service", "vpc_network".
+                          type: string
+                        usages:
+                          description: |-
+                            (Set of String) Allowed operations with the key. Learn more.
+                            Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
+                          items:
+                            type: string
+                          type: array
+                          x-kubernetes-list-type: set
+                        versionId:
+                          description: |-
+                            (String) Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under /accounts/{account_id}/workers/workers/{worker_id}/versions accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
+                            Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
+                          type: string
+                        workflowName:
+                          description: |-
+                            (String) Name of the Workflow to bind to.
+                            Name of the Workflow to bind to.
+                          type: string
+                      type: object
+                    type: array
+                  bindingsInherit:
+                    description: |-
+                      (String) When set to "strict", the upload will fail with error 10057 if any inherit type bindings cannot be resolved against the latest uploaded version of the Worker, which may not be the deployed version. Without this, unresolvable inherit bindings are silently dropped.
+                      Available values: "strict".
+                      When set to "strict", the upload will fail with error 10057 if any `inherit` type bindings cannot be resolved against the latest uploaded version of the Worker, which may not be the deployed version. Without this, unresolvable inherit bindings are silently dropped.
+                      Available values: "strict".
+                    type: string
+                  bodyPart:
+                    description: |-
+                      (String) Name of the uploaded file that contains the script (e.g. the file adding a listener to the fetch event). Indicates a service worker syntax Worker.
+                      Name of the uploaded file that contains the script (e.g. the file adding a listener to the `fetch` event). Indicates a `service worker syntax` Worker.
+                    type: string
+                  cacheOptions:
+                    description: |-
+                      (Attributes) Global CacheW configuration for the Worker. When caching is on,
+                      the platform provisions a cloudflare.app zone for the Worker.
+                      A type: worker entry in the exports map can override this
+                      value for a single entrypoint. (see below for nested schema)
+                    properties:
+                      crossVersionCache:
+                        description: |-
+                          (Boolean) Whether cached responses are shared across Worker version
+                          uploads. This is independent of enabled. It can stay true
+                          while caching is off, so the preference survives turning
+                          caching off and back on.
+                          Whether cached responses are shared across Worker version
+                          uploads. This is independent of `enabled`. It can stay true
+                          while caching is off, so the preference survives turning
+                          caching off and back on.
+                        type: boolean
+                      enabled:
+                        description: |-
+                          (Boolean) Whether caching is enabled for this Worker.
+                          Whether caching is enabled for this Worker.
+                        type: boolean
+                    type: object
+                  codeUpdateStrategy:
+                    description: (Attributes) Choose whether to apply Durable Object
+                      code updates immediately or defer them. When omitted, the default
+                      strategy applies. (see below for nested schema)
+                    properties:
+                      maxDelay:
+                        description: |-
+                          (Number) Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+                          Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+                        type: number
+                      mode:
+                        description: |-
+                          (String) Apply Durable Object code updates immediately.
+                          Available values: "immediate", "deferred".
+                          Apply Durable Object code updates immediately.
+                          Available values: "immediate", "deferred".
+                        type: string
+                    type: object
+                  compatibilityDate:
+                    description: |-
+                      (String) Date indicating targeted support in the Workers runtime. Backwards incompatible fixes to the runtime following this date will not affect this Worker.
+                      Date indicating targeted support in the Workers runtime. Backwards incompatible fixes to the runtime following this date will not affect this Worker.
+                    type: string
+                  compatibilityFlags:
+                    description: |-
+                      (Set of String) Flags that enable or disable certain features in the Workers runtime. Used to enable upcoming features or opt in or out of specific changes not included in a compatibility_date.
+                      Flags that enable or disable certain features in the Workers runtime. Used to enable upcoming features or opt in or out of specific changes not included in a `compatibility_date`.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  content:
+                    description: |-
+                      (String) Module or Service Worker contents of the Worker. Conflicts with content_file.
+                      Module or Service Worker contents of the Worker. Conflicts with `content_file`.
+                    type: string
+                  contentFile:
+                    description: |-
+                      (String) Path to a file containing the Module or Service Worker contents of the Worker. Conflicts with content. Must be paired with content_sha256.
+                      Path to a file containing the Module or Service Worker contents of the Worker. Conflicts with `content`. Must be paired with `content_sha256`.
+                    type: string
+                  contentSha256:
+                    description: |-
+                      256 hash of the Worker contents. Used to trigger updates when source code changes. Must be provided when content_file is specified.
+                      SHA-256 hash of the Worker contents. Used to trigger updates when source code changes. Must be provided when `content_file` is specified.
+                    type: string
+                  contentType:
+                    description: |-
+                      Type of the Worker. Required if uploading a non-JavaScript Worker (e.g. "text/x-python").
+                      Content-Type of the Worker. Required if uploading a non-JavaScript Worker (e.g. "text/x-python").
+                    type: string
+                  exports:
+                    additionalProperties:
+                      properties:
+                        cache:
+                          description: entrypoint cache override. When present, this
+                            overrides the top-level cache_options for this specific
+                            entrypoint. (see below for nested schema)
+                          properties:
+                            enabled:
+                              description: |-
+                                (Boolean) Whether caching is enabled for this Worker.
+                                Whether caching is enabled for this entrypoint.
+                              type: boolean
+                          type: object
+                        type:
+                          description: |-
+                            (String) The kind of resource that the binding provides.
+                            Available values: "ai", "ai_search", "ai_search_namespace", "messaging", "analytics_engine", "artifacts", "assets", "browser", "d1", "data_blob", "dispatch_namespace", "durable_object_namespace", "hyperdrive", "inherit", "images", "json", "kv_namespace", "media", "mtls_certificate", "plain_text", "pipelines", "k2", "queue", "ratelimit", "r2_bucket", "secret_text", "send_email", "service", "text_blob", "vectorize", "version_metadata", "secrets_store_secret", "flagship", "secret_key", "workflow", "wasm_module", "vpc_service", "vpc_network".
+                            The kind of entrypoint. A `type: worker` entry overrides the top-level `cache_options` for this specific entrypoint.
+                          type: string
+                      type: object
+                    description: entrypoint export configuration. Keys are the export
+                      names; values describe the entrypoint's kind and per-entrypoint
+                      cache behavior. (see below for nested schema)
+                    type: object
+                  files:
+                    additionalProperties:
+                      properties:
+                        contentBase64:
+                          description: |-
+                            encoded file content.
+                            Base64-encoded file content.
+                          type: string
+                        contentFile:
+                          description: |-
+                            (String) Path to a file containing the Module or Service Worker contents of the Worker. Conflicts with content. Must be paired with content_sha256.
+                            Path to the file content.
+                          type: string
+                        contentType:
+                          description: |-
+                            Type of the Worker. Required if uploading a non-JavaScript Worker (e.g. "text/x-python").
+                            Content type of the file, such as `application/wasm`, `text/plain`, or `application/octet-stream`.
+                          type: string
+                      type: object
+                    description: (Attributes Map) Additional modules and data files
+                      to include in the multipart Worker upload. Map keys are multipart
+                      part names referenced by binding part values and module imports.
+                      (see below for nested schema)
+                    type: object
+                  force:
+                    description: |-
+                      (Boolean) If true, delete the Worker even when other Workers still reference it. Service bindings in those Workers may be left broken. Durable Object namespaces implemented by the deleted Worker are deleted even if other Workers reference them.
+                      If true, delete the Worker even when other Workers still reference it. Service bindings in those Workers may be left broken. Durable Object namespaces implemented by the deleted Worker are deleted even if other Workers reference them.
+                    type: boolean
+                  keepAssets:
+                    description: |-
+                      (Boolean) Retain assets which exist for a previously uploaded Worker version; used in lieu of providing a completion token. An explicit assets upload takes precedence over keep_assets.
+                      Retain assets which exist for a previously uploaded Worker version; used in lieu of providing a completion token. An explicit `assets` upload takes precedence over `keep_assets`.
+                    type: boolean
+                  keepBindings:
+                    description: |-
+                      (Set of String) List of binding types to keep from previous_upload.
+                      List of binding types to keep from previous_upload.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  limits:
+                    description: (Attributes) Limits to apply for this Worker. (see
+                      below for nested schema)
+                    properties:
+                      cpuMs:
+                        description: |-
+                          (Number) The amount of CPU time this Worker can use in milliseconds.
+                          The amount of CPU time this Worker can use in milliseconds.
+                        type: number
+                      subrequests:
+                        description: |-
+                          (Number) The number of subrequests this Worker can make per request.
+                          The number of subrequests this Worker can make per request.
+                        type: number
+                    type: object
+                  logpush:
+                    description: |-
+                      (Boolean) Whether Logpush is turned on for the Worker.
+                      Whether Logpush is turned on for the Worker.
+                    type: boolean
+                  mainModule:
+                    description: |-
+                      (String) Name of the uploaded file that contains the main module (e.g. the file exporting a fetch handler). Indicates a module syntax Worker.
+                      Name of the uploaded file that contains the main module (e.g. the file exporting a `fetch` handler). Indicates a `module syntax` Worker.
+                    type: string
+                  migrations:
+                    description: (Attributes) Migrations to apply for Durable Objects
+                      associated with this Worker. (see below for nested schema)
+                    properties:
+                      deletedClasses:
+                        description: |-
+                          (List of String) A list of classes to delete Durable Object namespaces from.
+                          A list of classes to delete Durable Object namespaces from.
+                        items:
+                          type: string
+                        type: array
+                      newClasses:
+                        description: |-
+                          (List of String) A list of classes to create Durable Object namespaces from.
+                          A list of classes to create Durable Object namespaces from.
+                        items:
+                          type: string
+                        type: array
+                      newSqliteClasses:
+                        description: |-
+                          (List of String) A list of classes to create Durable Object namespaces with SQLite from.
+                          A list of classes to create Durable Object namespaces with SQLite from.
+                        items:
+                          type: string
+                        type: array
+                      newTag:
+                        description: |-
+                          (String) Tag to set as the latest migration tag.
+                          Tag to set as the latest migration tag.
+                        type: string
+                      oldTag:
+                        description: |-
+                          (String) Tag used to verify against the latest migration tag for this Worker. If they don't match, the upload is rejected.
+                          Tag used to verify against the latest migration tag for this Worker. If they don't match, the upload is rejected.
+                        type: string
+                      renamedClasses:
+                        description: (Attributes List) A list of classes with Durable
+                          Object namespaces that were renamed. (see below for nested
+                          schema)
+                        items:
+                          properties:
+                            from:
+                              description: (String)
+                              type: string
+                            to:
+                              description: (String)
+                              type: string
+                          type: object
+                        type: array
+                      steps:
+                        description: (Attributes List) Migrations to apply in order.
+                          (see below for nested schema)
+                        items:
+                          properties:
+                            deletedClasses:
+                              description: |-
+                                (List of String) A list of classes to delete Durable Object namespaces from.
+                                A list of classes to delete Durable Object namespaces from.
+                              items:
+                                type: string
+                              type: array
+                            newClasses:
+                              description: |-
+                                (List of String) A list of classes to create Durable Object namespaces from.
+                                A list of classes to create Durable Object namespaces from.
+                              items:
+                                type: string
+                              type: array
+                            newSqliteClasses:
+                              description: |-
+                                (List of String) A list of classes to create Durable Object namespaces with SQLite from.
+                                A list of classes to create Durable Object namespaces with SQLite from.
+                              items:
+                                type: string
+                              type: array
+                            renamedClasses:
+                              description: (Attributes List) A list of classes with
+                                Durable Object namespaces that were renamed. (see
+                                below for nested schema)
+                              items:
+                                properties:
+                                  from:
+                                    description: (String)
+                                    type: string
+                                  to:
+                                    description: (String)
+                                    type: string
+                                type: object
+                              type: array
+                            transferredClasses:
+                              description: (Attributes List) A list of transfers for
+                                Durable Object namespaces from a different Worker
+                                and class to a class defined in this Worker. (see
+                                below for nested schema)
+                              items:
+                                properties:
+                                  from:
+                                    description: (String)
+                                    type: string
+                                  fromScript:
+                                    description: (String)
+                                    type: string
+                                  to:
+                                    description: (String)
+                                    type: string
+                                type: object
+                              type: array
+                          type: object
+                        type: array
+                      transferredClasses:
+                        description: (Attributes List) A list of transfers for Durable
+                          Object namespaces from a different Worker and class to a
+                          class defined in this Worker. (see below for nested schema)
+                        items:
+                          properties:
+                            from:
+                              description: (String)
+                              type: string
+                            fromScript:
+                              description: (String)
+                              type: string
+                            to:
+                              description: (String)
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                  observability:
+                    description: (Attributes) Observability settings for the Worker.
+                      (see below for nested schema)
+                    properties:
+                      enabled:
+                        description: |-
+                          (Boolean) Whether caching is enabled for this Worker.
+                          Whether observability is enabled for the Worker.
+                        type: boolean
+                      headSamplingRate:
+                        description: |-
+                          (Number) The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                          The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                        type: number
+                      issues:
+                        description: time Issues settings for the Worker. (see below
+                          for nested schema)
+                        properties:
+                          enabled:
+                            description: |-
+                              (Boolean) Whether caching is enabled for this Worker.
+                              Whether real-time Issues are enabled for the Worker.
+                            type: boolean
+                        type: object
+                      logs:
+                        description: (Attributes) Log settings for the Worker. (see
+                          below for nested schema)
+                        properties:
+                          destinations:
+                            description: |-
+                              (List of String) A list of destinations where logs will be exported to.
+                              A list of destinations where logs will be exported to.
+                            items:
+                              type: string
+                            type: array
+                          enabled:
+                            description: |-
+                              (Boolean) Whether caching is enabled for this Worker.
+                              Whether logs are enabled for the Worker.
+                            type: boolean
+                          headSamplingRate:
+                            description: |-
+                              (Number) The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                              The sampling rate for logs. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                            type: number
+                          invocationLogs:
+                            description: |-
+                              (Boolean) Whether invocation logs are enabled for the Worker.
+                              Whether [invocation logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/#invocation-logs) are enabled for the Worker.
+                            type: boolean
+                          persist:
+                            description: |-
+                              (Boolean) Whether log persistence is enabled for the Worker.
+                              Whether log persistence is enabled for the Worker.
+                            type: boolean
+                        type: object
+                      traces:
+                        description: (Attributes) Trace settings for the Worker. (see
+                          below for nested schema)
+                        properties:
+                          destinations:
+                            description: |-
+                              (List of String) A list of destinations where logs will be exported to.
+                              A list of destinations where traces will be exported to.
+                            items:
+                              type: string
+                            type: array
+                          enabled:
+                            description: |-
+                              (Boolean) Whether caching is enabled for this Worker.
+                              Whether traces are enabled for the Worker.
+                            type: boolean
+                          headSamplingRate:
+                            description: |-
+                              (Number) The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                              The sampling rate for traces. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                            type: number
+                          persist:
+                            description: |-
+                              (Boolean) Whether log persistence is enabled for the Worker.
+                              Whether trace persistence is enabled for the Worker.
+                            type: boolean
+                          propagationPolicy:
+                            description: |-
+                              (String) Controls how inbound trace context (traceparent/tracestate) headers on incoming requests are handled. "authenticated" (default) honors inbound trace context only when accompanied by a valid trace auth token. "accept" unconditionally accepts inbound trace context. Requires the trace propagation feature to be enabled.
+                              Available values: "authenticated", "accept".
+                              Controls how inbound trace context (traceparent/tracestate) headers on incoming requests are handled. "authenticated" (default) honors inbound trace context only when accompanied by a valid trace auth token. "accept" unconditionally accepts inbound trace context. Requires the trace propagation feature to be enabled.
+                              Available values: "authenticated", "accept".
+                            type: string
+                        type: object
+                    type: object
+                  packageDependencies:
+                    description: (Attributes List) The list of npm packages that were
+                      installed and used when this Worker was built. (see below for
+                      nested schema)
+                    items:
+                      properties:
+                        installedVersion:
+                          description: |-
+                            (String) The exact version that was resolved and installed by the package manager.
+                            The exact version that was resolved and installed by the package manager.
+                          type: string
+                        name:
+                          description: |-
+                            (String) A JavaScript variable name for the binding.
+                            The npm package name.
+                          type: string
+                        packageJsonVersion:
+                          description: |-
+                            (String) The version constraint as written in package.json.
+                            The version constraint as written in package.json.
+                          type: string
+                      type: object
+                    type: array
+                  placement:
+                    description: (Attributes) Configuration for Smart Placement. Specify
+                      mode='smart' for Smart Placement, or one of region/hostname/host.
+                      (see below for nested schema)
+                    properties:
+                      mode:
+                        description: |-
+                          (String) Apply Durable Object code updates immediately.
+                          Available values: "immediate", "deferred".
+                          Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
+
+                          Targeted placement mode.
+                          Available values: "smart", "targeted".
+                        type: string
+                    type: object
+                  scriptName:
+                    description: |-
+                      (String) Name of the script, used in URLs and route configuration.
+                      Name of the script, used in URLs and route configuration.
+                    type: string
+                  tailConsumers:
+                    description: (Attributes Set) List of Workers that will consume
+                      logs from the attached Worker. (see below for nested schema)
+                    items:
+                      properties:
+                        environment:
+                          description: |-
+                            (String) The environment of the script_name to bind to.
+                            Optional environment if the Worker utilizes one.
+                          type: string
+                        namespace:
+                          description: |-
+                            (String) The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+                            Optional dispatch namespace the script belongs to.
+                          type: string
+                        service:
+                          description: |-
+                            (String) Name of Worker to bind to.
+                            Name of Worker that is to be the consumer.
+                          type: string
+                      type: object
+                    type: array
+                  usageModel:
+                    description: |-
+                      (String) Usage model for the Worker invocations.
+                      Available values: "standard", "bundled", "unbound".
+                      Usage model for the Worker invocations.
+                      Available values: "standard", "bundled", "unbound".
+                    type: string
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  kind: ClusterProviderConfig
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  kind:
+                    description: Kind of the referenced object.
+                    type: string
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                required:
+                - kind
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.scriptName is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.scriptName)
+                || (has(self.initProvider) && has(self.initProvider.scriptName))'
+          status:
+            description: WorkersScriptStatus defines the observed state of WorkersScript.
+            properties:
+              atProvider:
+                properties:
+                  accountId:
+                    description: |-
+                      (String) Identifier.
+                      Identifier.
+                    type: string
+                  annotations:
+                    description: (Attributes) Annotations for the version created
+                      by this upload. (see below for nested schema)
+                    properties:
+                      workersMessage:
+                        description: |-
+                          readable message about the version. Truncated to 1000 bytes if longer.
+                          Human-readable message about the version. Truncated to 1000 bytes if longer.
+                        type: string
+                      workersTag:
+                        description: |-
+                          provided identifier for the version. Maximum 100 bytes.
+                          User-provided identifier for the version. Maximum 100 bytes.
+                        type: string
+                      workersTriggeredBy:
+                        description: |-
+                          set value.
+                          Indicates the trigger that created this version. Server-set value.
+                        type: string
+                    type: object
+                  assets:
+                    description: (Attributes) Configuration for assets within a Worker.
+                      (see below for nested schema)
+                    properties:
+                      assetManifestSha256:
+                        description: |-
+                          256 hash of the asset manifest of files to upload.
+                          The SHA-256 hash of the asset manifest of files to upload.
+                        type: string
+                      config:
+                        description: (Attributes) Configuration for assets within
+                          a Worker. (see below for nested schema)
+                        properties:
+                          basePath:
+                            description: |-
+                              (String) The public URL path prefix under which assets are served. A null request value resets it to /; responses represent the root as /. All versions in a gradual deployment must use the same canonical value. To change it, first deploy the version containing the change at 100%.
+                              The public URL path prefix under which assets are served. A null request value resets it to `/`; responses represent the root as `/`. All versions in a gradual deployment must use the same canonical value. To change it, first deploy the version containing the change at 100%.
+                            type: string
+                          headers:
+                            description: |-
+                              (String) The contents of a _headers file (used to attach custom headers on asset responses).
+                              The contents of a _headers file (used to attach custom headers on asset responses).
+                            type: string
+                          htmlHandling:
+                            description: |-
+                              trailing-slash", "force-trailing-slash", "drop-trailing-slash", "none".
+                              Determines the redirects and rewrites of requests for HTML content.
+                              Available values: "auto-trailing-slash", "force-trailing-slash", "drop-trailing-slash", "none".
+                            type: string
+                          notFoundHandling:
+                            description: |-
+                              page", "single-page-application".
+                              Determines the response when a request does not match a static asset, and there is no Worker script.
+                              Available values: "none", "404-page", "single-page-application".
+                            type: string
+                          redirects:
+                            description: |-
+                              (String) The contents of a _redirects file (used to apply redirects or proxy paths ahead of asset serving).
+                              The contents of a _redirects file (used to apply redirects or proxy paths ahead of asset serving).
+                            type: string
+                          runWorkerFirst:
+                            description: |-
+                              negative rule must be provided, and negative rules have higher precedence than non-negative rules.
+                              When a boolean true, requests will always invoke the Worker script. Otherwise, attempt to serve an asset matching the request, falling back to the Worker script. When a list of strings, contains path rules to control routing to either the Worker or assets. Glob (*) and negative (!) rules are supported. Rules must start with either '/' or '!/'. At least one non-negative rule must be provided, and negative rules have higher precedence than non-negative rules.
+                            x-kubernetes-preserve-unknown-fields: true
+                          serveDirectly:
+                            description: |-
+                              (Boolean, Deprecated) When true and the incoming request matches an asset, that will be served instead of invoking the Worker script. When false, requests will always invoke the Worker script.
+                              When true and the incoming request matches an asset, that will be served instead of invoking the Worker script. When false, requests will always invoke the Worker script.
+                            type: boolean
+                        type: object
+                      directory:
+                        description: |-
+                          (String) Path to the directory containing asset files to upload.
+                          Path to the directory containing asset files to upload.
+                        type: string
+                    type: object
+                  bindings:
+                    description: upload-metadata/#bindings. (see below for nested
+                      schema)
+                    items:
+                      properties:
+                        algorithm:
+                          description: |-
+                            specific key parameters. Learn more.
+                            Algorithm-specific key parameters. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#algorithm).
+                          type: string
+                        allowedDestinationAddresses:
+                          description: |-
+                            (List of String) List of allowed destination addresses.
+                            List of allowed destination addresses.
+                          items:
+                            type: string
+                          type: array
+                        allowedSenderAddresses:
+                          description: |-
+                            (List of String) List of allowed sender addresses.
+                            List of allowed sender addresses.
+                          items:
+                            type: string
+                          type: array
+                        appId:
+                          description: |-
+                            (String) ID of the Flagship app to bind to for feature flag evaluation.
+                            ID of the Flagship app to bind to for feature flag evaluation.
+                          type: string
+                        bucketName:
+                          description: |-
+                            (String) R2 bucket to bind to.
+                            R2 bucket to bind to.
+                          type: string
+                        certificateId:
+                          description: |-
+                            (String) Identifier of the certificate to bind to.
+                            Identifier of the certificate to bind to.
+                          type: string
+                        className:
+                          description: |-
+                            (String) The exported class name of the Durable Object.
+                            The exported class name of the Durable Object.
+                          type: string
+                        databaseId:
+                          description: |-
+                            (String) Identifier of the D1 database to bind to.
+                            Identifier of the D1 database to bind to.
+                          type: string
+                        dataset:
+                          description: |-
+                            (String) The name of the dataset to bind to.
+                            The name of the dataset to bind to.
+                          type: string
+                        destinationAddress:
+                          description: |-
+                            (String) Destination address for the email.
+                            Destination address for the email.
+                          type: string
+                        dispatchNamespace:
+                          description: |-
+                            (String) The dispatch namespace the Durable Object script belongs to.
+                            The dispatch namespace the Durable Object script belongs to.
+                          type: string
+                        entrypoint:
+                          description: |-
+                            (String) Entrypoint to invoke on the target Worker.
+                            Entrypoint to invoke on the target Worker.
+                          type: string
+                        environment:
+                          description: |-
+                            (String) The environment of the script_name to bind to.
+                            The environment of the script_name to bind to.
+                          type: string
+                        format:
+                          description: |-
+                            (String) Data format of the key. Learn more.
+                            Available values: "raw", "pkcs8", "spki", "jwk".
+                            Data format of the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#format).
+                            Available values: "raw", "pkcs8", "spki", "jwk".
+                          type: string
+                        id:
+                          description: |-
+                            (String) Name of the script, used in URLs and route configuration.
+                            Identifier of the D1 database to bind to.
+                          type: string
+                        indexName:
+                          description: |-
+                            (String) Name of the Vectorize index to bind to.
+                            Name of the Vectorize index to bind to.
+                          type: string
+                        instanceName:
+                          description: |-
+                            chosen instance name. Must exist at deploy time. The worker can search, chat, update, and manage items/jobs on this instance.
+                            The user-chosen instance name. Must exist at deploy time. The worker can search, chat, update, and manage items/jobs on this instance.
+                          type: string
+                        json:
+                          description: |-
+                            (String) JSON data to use.
+                            JSON data to use.
+                          type: string
+                        jurisdiction:
+                          description: |-
+                            high", "us".
+                            The [jurisdiction](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the R2 bucket.
+                            Available values: "eu", "fedramp", "fedramp-high", "us".
+                          type: string
+                        name:
+                          description: |-
+                            (String) A JavaScript variable name for the binding.
+                            A JavaScript variable name for the binding.
+                          type: string
+                        namespace:
+                          description: |-
+                            (String) The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+                            The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+                          type: string
+                        namespaceId:
+                          description: |-
+                            (String) Namespace identifier tag.
+                            Namespace identifier tag.
+                          type: string
+                        networkId:
+                          description: |-
+                            (String) Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+                            Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+                          type: string
+                        oldName:
+                          description: |-
+                            (String) The old name of the inherited binding. If set, the binding will be renamed from old_name to name in the new version. If not set, the binding will keep the same name between versions.
+                            The old name of the inherited binding. If set, the binding will be renamed from `old_name` to `name` in the new version. If not set, the binding will keep the same name between versions.
+                          type: string
+                        outbound:
+                          description: (Attributes) Outbound worker. (see below for
+                            nested schema)
+                          properties:
+                            params:
+                              description: |-
+                                (List of String) Pass information from the Dispatch Worker to the Outbound Worker through the parameters.
+                                Pass information from the Dispatch Worker to the Outbound Worker through the parameters.
+                              items:
+                                type: string
+                              type: array
+                            worker:
+                              description: (Attributes) Outbound worker. (see below
+                                for nested schema)
+                              properties:
+                                environment:
+                                  description: |-
+                                    (String) The environment of the script_name to bind to.
+                                    Environment of the outbound worker.
+                                  type: string
+                                service:
+                                  description: |-
+                                    (String) Name of Worker to bind to.
+                                    Name of the outbound worker.
+                                  type: string
+                              type: object
+                          type: object
+                        part:
+                          description: |-
+                            (String) The name of the file containing the data content. Only accepted for service worker syntax Workers.
+                            The name of the file containing the data content. Only accepted for `service worker syntax` Workers.
+                          type: string
+                        pipeline:
+                          description: |-
+                            (String) Name of the Pipeline to bind to.
+                            Name of the Pipeline to bind to.
+                          type: string
+                        queueName:
+                          description: |-
+                            (String) Name of the Queue to bind to.
+                            Name of the Queue to bind to.
+                          type: string
+                        retry:
+                          description: (Attributes) Retry policy for calls made to
+                            the Durable Object through this binding. Omitted or null
+                            properties use the runtime defaults. These limits are
+                            upper bounds and do not enable retries for otherwise ineligible
+                            calls. (see below for nested schema)
+                          properties:
+                            maxAttempts:
+                              description: |-
+                                (Number) Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
+                                Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
+                              type: number
+                            timeoutMs:
+                              description: |-
+                                (Number) Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
+                                Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
+                              type: number
+                          type: object
+                        scriptName:
+                          description: |-
+                            (String) Name of the script, used in URLs and route configuration.
+                            The script where the Durable Object is defined, if it is external to this Worker.
+                          type: string
+                        secretName:
+                          description: |-
+                            (String) Name of the secret in the store.
+                            Name of the secret in the store.
+                          type: string
+                        service:
+                          description: |-
+                            (String) Name of Worker to bind to.
+                            Name of Worker to bind to.
+                          type: string
+                        serviceId:
+                          description: |-
+                            (String) Identifier of the VPC service to bind to.
+                            Identifier of the VPC service to bind to.
+                          type: string
+                        simple:
+                          description: (Attributes) A simple rate limit. (see below
+                            for nested schema)
+                          properties:
+                            limit:
+                              description: |-
+                                (Number) The rate limit value.
+                                The rate limit value.
+                              type: number
+                            mitigationTimeout:
+                              description: |-
+                                zero.
+                                Duration in seconds to apply the mitigation action after the rate limit is exceeded. Valid values are 0 (disabled), 10, or multiples of 60 up to 86400. Must be greater than or equal to the period when non-zero.
+                              type: number
+                            period:
+                              description: |-
+                                (Number) The rate limit period in seconds.
+                                The rate limit period in seconds.
+                              type: number
+                          type: object
+                        storeId:
+                          description: |-
+                            (String) ID of the store containing the secret.
+                            ID of the store containing the secret.
+                          type: string
+                        stream:
+                          description: |-
+                            (String) ID of a K2 stream owned by the account deploying the Worker.
+                            ID of a K2 stream owned by the account deploying the Worker.
+                          type: string
+                        tunnelId:
+                          description: |-
+                            (String) UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
+                            UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
+                          type: string
+                        type:
+                          description: |-
+                            (String) The kind of resource that the binding provides.
+                            Available values: "ai", "ai_search", "ai_search_namespace", "messaging", "analytics_engine", "artifacts", "assets", "browser", "d1", "data_blob", "dispatch_namespace", "durable_object_namespace", "hyperdrive", "inherit", "images", "json", "kv_namespace", "media", "mtls_certificate", "plain_text", "pipelines", "k2", "queue", "ratelimit", "r2_bucket", "secret_text", "send_email", "service", "text_blob", "vectorize", "version_metadata", "secrets_store_secret", "flagship", "secret_key", "workflow", "wasm_module", "vpc_service", "vpc_network".
+                            The kind of resource that the binding provides.
+                            Available values: "ai", "ai_search", "ai_search_namespace", "messaging", "analytics_engine", "artifacts", "assets", "browser", "d1", "data_blob", "dispatch_namespace", "durable_object_namespace", "hyperdrive", "inherit", "images", "json", "kv_namespace", "media", "mtls_certificate", "plain_text", "pipelines", "k2", "queue", "ratelimit", "r2_bucket", "secret_text", "send_email", "service", "text_blob", "vectorize", "version_metadata", "secrets_store_secret", "flagship", "secret_key", "workflow", "wasm_module", "vpc_service", "vpc_network".
+                          type: string
+                        usages:
+                          description: |-
+                            (Set of String) Allowed operations with the key. Learn more.
+                            Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
+                          items:
+                            type: string
+                          type: array
+                          x-kubernetes-list-type: set
+                        versionId:
+                          description: |-
+                            (String) Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under /accounts/{account_id}/workers/workers/{worker_id}/versions accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
+                            Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
+                          type: string
+                        workflowName:
+                          description: |-
+                            (String) Name of the Workflow to bind to.
+                            Name of the Workflow to bind to.
+                          type: string
+                      type: object
+                    type: array
+                  bindingsInherit:
+                    description: |-
+                      (String) When set to "strict", the upload will fail with error 10057 if any inherit type bindings cannot be resolved against the latest uploaded version of the Worker, which may not be the deployed version. Without this, unresolvable inherit bindings are silently dropped.
+                      Available values: "strict".
+                      When set to "strict", the upload will fail with error 10057 if any `inherit` type bindings cannot be resolved against the latest uploaded version of the Worker, which may not be the deployed version. Without this, unresolvable inherit bindings are silently dropped.
+                      Available values: "strict".
+                    type: string
+                  bodyPart:
+                    description: |-
+                      (String) Name of the uploaded file that contains the script (e.g. the file adding a listener to the fetch event). Indicates a service worker syntax Worker.
+                      Name of the uploaded file that contains the script (e.g. the file adding a listener to the `fetch` event). Indicates a `service worker syntax` Worker.
+                    type: string
+                  cacheOptions:
+                    description: |-
+                      (Attributes) Global CacheW configuration for the Worker. When caching is on,
+                      the platform provisions a cloudflare.app zone for the Worker.
+                      A type: worker entry in the exports map can override this
+                      value for a single entrypoint. (see below for nested schema)
+                    properties:
+                      crossVersionCache:
+                        description: |-
+                          (Boolean) Whether cached responses are shared across Worker version
+                          uploads. This is independent of enabled. It can stay true
+                          while caching is off, so the preference survives turning
+                          caching off and back on.
+                          Whether cached responses are shared across Worker version
+                          uploads. This is independent of `enabled`. It can stay true
+                          while caching is off, so the preference survives turning
+                          caching off and back on.
+                        type: boolean
+                      enabled:
+                        description: |-
+                          (Boolean) Whether caching is enabled for this Worker.
+                          Whether caching is enabled for this Worker.
+                        type: boolean
+                    type: object
+                  codeUpdateStrategy:
+                    description: (Attributes) Choose whether to apply Durable Object
+                      code updates immediately or defer them. When omitted, the default
+                      strategy applies. (see below for nested schema)
+                    properties:
+                      maxDelay:
+                        description: |-
+                          (Number) Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+                          Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+                        type: number
+                      mode:
+                        description: |-
+                          (String) Apply Durable Object code updates immediately.
+                          Available values: "immediate", "deferred".
+                          Apply Durable Object code updates immediately.
+                          Available values: "immediate", "deferred".
+                        type: string
+                    type: object
+                  compatibilityDate:
+                    description: |-
+                      (String) Date indicating targeted support in the Workers runtime. Backwards incompatible fixes to the runtime following this date will not affect this Worker.
+                      Date indicating targeted support in the Workers runtime. Backwards incompatible fixes to the runtime following this date will not affect this Worker.
+                    type: string
+                  compatibilityFlags:
+                    description: |-
+                      (Set of String) Flags that enable or disable certain features in the Workers runtime. Used to enable upcoming features or opt in or out of specific changes not included in a compatibility_date.
+                      Flags that enable or disable certain features in the Workers runtime. Used to enable upcoming features or opt in or out of specific changes not included in a `compatibility_date`.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  content:
+                    description: |-
+                      (String) Module or Service Worker contents of the Worker. Conflicts with content_file.
+                      Module or Service Worker contents of the Worker. Conflicts with `content_file`.
+                    type: string
+                  contentFile:
+                    description: |-
+                      (String) Path to a file containing the Module or Service Worker contents of the Worker. Conflicts with content. Must be paired with content_sha256.
+                      Path to a file containing the Module or Service Worker contents of the Worker. Conflicts with `content`. Must be paired with `content_sha256`.
+                    type: string
+                  contentSha256:
+                    description: |-
+                      256 hash of the Worker contents. Used to trigger updates when source code changes. Must be provided when content_file is specified.
+                      SHA-256 hash of the Worker contents. Used to trigger updates when source code changes. Must be provided when `content_file` is specified.
+                    type: string
+                  contentType:
+                    description: |-
+                      Type of the Worker. Required if uploading a non-JavaScript Worker (e.g. "text/x-python").
+                      Content-Type of the Worker. Required if uploading a non-JavaScript Worker (e.g. "text/x-python").
+                    type: string
+                  createdOn:
+                    description: |-
+                      (String) When the script was created.
+                      When the script was created.
+                    type: string
+                  etag:
+                    description: |-
+                      None-Match header when updating.
+                      Hashed script content, can be used in a If-None-Match header when updating.
+                    type: string
+                  exports:
+                    additionalProperties:
+                      properties:
+                        cache:
+                          description: entrypoint cache override. When present, this
+                            overrides the top-level cache_options for this specific
+                            entrypoint. (see below for nested schema)
+                          properties:
+                            enabled:
+                              description: |-
+                                (Boolean) Whether caching is enabled for this Worker.
+                                Whether caching is enabled for this entrypoint.
+                              type: boolean
+                          type: object
+                        type:
+                          description: |-
+                            (String) The kind of resource that the binding provides.
+                            Available values: "ai", "ai_search", "ai_search_namespace", "messaging", "analytics_engine", "artifacts", "assets", "browser", "d1", "data_blob", "dispatch_namespace", "durable_object_namespace", "hyperdrive", "inherit", "images", "json", "kv_namespace", "media", "mtls_certificate", "plain_text", "pipelines", "k2", "queue", "ratelimit", "r2_bucket", "secret_text", "send_email", "service", "text_blob", "vectorize", "version_metadata", "secrets_store_secret", "flagship", "secret_key", "workflow", "wasm_module", "vpc_service", "vpc_network".
+                            The kind of entrypoint. A `type: worker` entry overrides the top-level `cache_options` for this specific entrypoint.
+                          type: string
+                      type: object
+                    description: entrypoint export configuration. Keys are the export
+                      names; values describe the entrypoint's kind and per-entrypoint
+                      cache behavior. (see below for nested schema)
+                    type: object
+                  files:
+                    additionalProperties:
+                      properties:
+                        contentBase64:
+                          description: |-
+                            encoded file content.
+                            Base64-encoded file content.
+                          type: string
+                        contentFile:
+                          description: |-
+                            (String) Path to a file containing the Module or Service Worker contents of the Worker. Conflicts with content. Must be paired with content_sha256.
+                            Path to the file content.
+                          type: string
+                        contentSha256:
+                          description: |-
+                            256 hash of the Worker contents. Used to trigger updates when source code changes. Must be provided when content_file is specified.
+                            SHA-256 hash of the file content, used to detect changes and remote drift.
+                          type: string
+                        contentType:
+                          description: |-
+                            Type of the Worker. Required if uploading a non-JavaScript Worker (e.g. "text/x-python").
+                            Content type of the file, such as `application/wasm`, `text/plain`, or `application/octet-stream`.
+                          type: string
+                      type: object
+                    description: (Attributes Map) Additional modules and data files
+                      to include in the multipart Worker upload. Map keys are multipart
+                      part names referenced by binding part values and module imports.
+                      (see below for nested schema)
+                    type: object
+                  force:
+                    description: |-
+                      (Boolean) If true, delete the Worker even when other Workers still reference it. Service bindings in those Workers may be left broken. Durable Object namespaces implemented by the deleted Worker are deleted even if other Workers reference them.
+                      If true, delete the Worker even when other Workers still reference it. Service bindings in those Workers may be left broken. Durable Object namespaces implemented by the deleted Worker are deleted even if other Workers reference them.
+                    type: boolean
+                  handlers:
+                    description: |-
+                      (List of String) The names of handlers exported as part of the default export.
+                      The names of handlers exported as part of the default export.
+                    items:
+                      type: string
+                    type: array
+                  hasAssets:
+                    description: |-
+                      (Boolean) Whether a Worker contains assets.
+                      Whether a Worker contains assets.
+                    type: boolean
+                  hasModules:
+                    description: |-
+                      (Boolean) Whether a Worker contains modules.
+                      Whether a Worker contains modules.
+                    type: boolean
+                  id:
+                    description: (String) Name of the script, used in URLs and route
+                      configuration.
+                    type: string
+                  keepAssets:
+                    description: |-
+                      (Boolean) Retain assets which exist for a previously uploaded Worker version; used in lieu of providing a completion token. An explicit assets upload takes precedence over keep_assets.
+                      Retain assets which exist for a previously uploaded Worker version; used in lieu of providing a completion token. An explicit `assets` upload takes precedence over `keep_assets`.
+                    type: boolean
+                  keepBindings:
+                    description: |-
+                      (Set of String) List of binding types to keep from previous_upload.
+                      List of binding types to keep from previous_upload.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  lastDeployedFrom:
+                    description: |-
+                      (String) The client most recently used to deploy this Worker.
+                      The client most recently used to deploy this Worker.
+                    type: string
+                  limits:
+                    description: (Attributes) Limits to apply for this Worker. (see
+                      below for nested schema)
+                    properties:
+                      cpuMs:
+                        description: |-
+                          (Number) The amount of CPU time this Worker can use in milliseconds.
+                          The amount of CPU time this Worker can use in milliseconds.
+                        type: number
+                      subrequests:
+                        description: |-
+                          (Number) The number of subrequests this Worker can make per request.
+                          The number of subrequests this Worker can make per request.
+                        type: number
+                    type: object
+                  logpush:
+                    description: |-
+                      (Boolean) Whether Logpush is turned on for the Worker.
+                      Whether Logpush is turned on for the Worker.
+                    type: boolean
+                  mainModule:
+                    description: |-
+                      (String) Name of the uploaded file that contains the main module (e.g. the file exporting a fetch handler). Indicates a module syntax Worker.
+                      Name of the uploaded file that contains the main module (e.g. the file exporting a `fetch` handler). Indicates a `module syntax` Worker.
+                    type: string
+                  migrationTag:
+                    description: |-
+                      (String) The tag of the Durable Object migration that was most recently applied for this Worker.
+                      The tag of the Durable Object migration that was most recently applied for this Worker.
+                    type: string
+                  migrations:
+                    description: (Attributes) Migrations to apply for Durable Objects
+                      associated with this Worker. (see below for nested schema)
+                    properties:
+                      deletedClasses:
+                        description: |-
+                          (List of String) A list of classes to delete Durable Object namespaces from.
+                          A list of classes to delete Durable Object namespaces from.
+                        items:
+                          type: string
+                        type: array
+                      newClasses:
+                        description: |-
+                          (List of String) A list of classes to create Durable Object namespaces from.
+                          A list of classes to create Durable Object namespaces from.
+                        items:
+                          type: string
+                        type: array
+                      newSqliteClasses:
+                        description: |-
+                          (List of String) A list of classes to create Durable Object namespaces with SQLite from.
+                          A list of classes to create Durable Object namespaces with SQLite from.
+                        items:
+                          type: string
+                        type: array
+                      newTag:
+                        description: |-
+                          (String) Tag to set as the latest migration tag.
+                          Tag to set as the latest migration tag.
+                        type: string
+                      oldTag:
+                        description: |-
+                          (String) Tag used to verify against the latest migration tag for this Worker. If they don't match, the upload is rejected.
+                          Tag used to verify against the latest migration tag for this Worker. If they don't match, the upload is rejected.
+                        type: string
+                      renamedClasses:
+                        description: (Attributes List) A list of classes with Durable
+                          Object namespaces that were renamed. (see below for nested
+                          schema)
+                        items:
+                          properties:
+                            from:
+                              description: (String)
+                              type: string
+                            to:
+                              description: (String)
+                              type: string
+                          type: object
+                        type: array
+                      steps:
+                        description: (Attributes List) Migrations to apply in order.
+                          (see below for nested schema)
+                        items:
+                          properties:
+                            deletedClasses:
+                              description: |-
+                                (List of String) A list of classes to delete Durable Object namespaces from.
+                                A list of classes to delete Durable Object namespaces from.
+                              items:
+                                type: string
+                              type: array
+                            newClasses:
+                              description: |-
+                                (List of String) A list of classes to create Durable Object namespaces from.
+                                A list of classes to create Durable Object namespaces from.
+                              items:
+                                type: string
+                              type: array
+                            newSqliteClasses:
+                              description: |-
+                                (List of String) A list of classes to create Durable Object namespaces with SQLite from.
+                                A list of classes to create Durable Object namespaces with SQLite from.
+                              items:
+                                type: string
+                              type: array
+                            renamedClasses:
+                              description: (Attributes List) A list of classes with
+                                Durable Object namespaces that were renamed. (see
+                                below for nested schema)
+                              items:
+                                properties:
+                                  from:
+                                    description: (String)
+                                    type: string
+                                  to:
+                                    description: (String)
+                                    type: string
+                                type: object
+                              type: array
+                            transferredClasses:
+                              description: (Attributes List) A list of transfers for
+                                Durable Object namespaces from a different Worker
+                                and class to a class defined in this Worker. (see
+                                below for nested schema)
+                              items:
+                                properties:
+                                  from:
+                                    description: (String)
+                                    type: string
+                                  fromScript:
+                                    description: (String)
+                                    type: string
+                                  to:
+                                    description: (String)
+                                    type: string
+                                type: object
+                              type: array
+                          type: object
+                        type: array
+                      transferredClasses:
+                        description: (Attributes List) A list of transfers for Durable
+                          Object namespaces from a different Worker and class to a
+                          class defined in this Worker. (see below for nested schema)
+                        items:
+                          properties:
+                            from:
+                              description: (String)
+                              type: string
+                            fromScript:
+                              description: (String)
+                              type: string
+                            to:
+                              description: (String)
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                  modifiedOn:
+                    description: |-
+                      (String) When the script was last modified.
+                      When the script was last modified.
+                    type: string
+                  namedHandlers:
+                    description: (Attributes List) Named exports, such as Durable
+                      Object class implementations and named entrypoints. (see below
+                      for nested schema)
+                    items:
+                      properties:
+                        handlers:
+                          description: |-
+                            (List of String) The names of handlers exported as part of the default export.
+                            The names of handlers exported as part of the named export.
+                          items:
+                            type: string
+                          type: array
+                        name:
+                          description: |-
+                            (String) A JavaScript variable name for the binding.
+                            The name of the export.
+                          type: string
+                      type: object
+                    type: array
+                  observability:
+                    description: (Attributes) Observability settings for the Worker.
+                      (see below for nested schema)
+                    properties:
+                      enabled:
+                        description: |-
+                          (Boolean) Whether caching is enabled for this Worker.
+                          Whether observability is enabled for the Worker.
+                        type: boolean
+                      headSamplingRate:
+                        description: |-
+                          (Number) The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                          The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                        type: number
+                      issues:
+                        description: time Issues settings for the Worker. (see below
+                          for nested schema)
+                        properties:
+                          enabled:
+                            description: |-
+                              (Boolean) Whether caching is enabled for this Worker.
+                              Whether real-time Issues are enabled for the Worker.
+                            type: boolean
+                        type: object
+                      logs:
+                        description: (Attributes) Log settings for the Worker. (see
+                          below for nested schema)
+                        properties:
+                          destinations:
+                            description: |-
+                              (List of String) A list of destinations where logs will be exported to.
+                              A list of destinations where logs will be exported to.
+                            items:
+                              type: string
+                            type: array
+                          enabled:
+                            description: |-
+                              (Boolean) Whether caching is enabled for this Worker.
+                              Whether logs are enabled for the Worker.
+                            type: boolean
+                          headSamplingRate:
+                            description: |-
+                              (Number) The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                              The sampling rate for logs. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                            type: number
+                          invocationLogs:
+                            description: |-
+                              (Boolean) Whether invocation logs are enabled for the Worker.
+                              Whether [invocation logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/#invocation-logs) are enabled for the Worker.
+                            type: boolean
+                          persist:
+                            description: |-
+                              (Boolean) Whether log persistence is enabled for the Worker.
+                              Whether log persistence is enabled for the Worker.
+                            type: boolean
+                        type: object
+                      traces:
+                        description: (Attributes) Trace settings for the Worker. (see
+                          below for nested schema)
+                        properties:
+                          destinations:
+                            description: |-
+                              (List of String) A list of destinations where logs will be exported to.
+                              A list of destinations where traces will be exported to.
+                            items:
+                              type: string
+                            type: array
+                          enabled:
+                            description: |-
+                              (Boolean) Whether caching is enabled for this Worker.
+                              Whether traces are enabled for the Worker.
+                            type: boolean
+                          headSamplingRate:
+                            description: |-
+                              (Number) The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                              The sampling rate for traces. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
+                            type: number
+                          persist:
+                            description: |-
+                              (Boolean) Whether log persistence is enabled for the Worker.
+                              Whether trace persistence is enabled for the Worker.
+                            type: boolean
+                          propagationPolicy:
+                            description: |-
+                              (String) Controls how inbound trace context (traceparent/tracestate) headers on incoming requests are handled. "authenticated" (default) honors inbound trace context only when accompanied by a valid trace auth token. "accept" unconditionally accepts inbound trace context. Requires the trace propagation feature to be enabled.
+                              Available values: "authenticated", "accept".
+                              Controls how inbound trace context (traceparent/tracestate) headers on incoming requests are handled. "authenticated" (default) honors inbound trace context only when accompanied by a valid trace auth token. "accept" unconditionally accepts inbound trace context. Requires the trace propagation feature to be enabled.
+                              Available values: "authenticated", "accept".
+                            type: string
+                        type: object
+                    type: object
+                  packageDependencies:
+                    description: (Attributes List) The list of npm packages that were
+                      installed and used when this Worker was built. (see below for
+                      nested schema)
+                    items:
+                      properties:
+                        installedVersion:
+                          description: |-
+                            (String) The exact version that was resolved and installed by the package manager.
+                            The exact version that was resolved and installed by the package manager.
+                          type: string
+                        name:
+                          description: |-
+                            (String) A JavaScript variable name for the binding.
+                            The npm package name.
+                          type: string
+                        packageJsonVersion:
+                          description: |-
+                            (String) The version constraint as written in package.json.
+                            The version constraint as written in package.json.
+                          type: string
+                      type: object
+                    type: array
+                  placement:
+                    description: (Attributes) Configuration for Smart Placement. Specify
+                      mode='smart' for Smart Placement, or one of region/hostname/host.
+                      (see below for nested schema)
+                    properties:
+                      host:
+                        description: |-
+                          (String) TCP host and port for targeted placement.
+                          TCP host and port for targeted placement.
+                        type: string
+                      hostname:
+                        description: |-
+                          (String) HTTP hostname for targeted placement.
+                          HTTP hostname for targeted placement.
+                        type: string
+                      lastAnalyzedAt:
+                        description: |-
+                          (String) The last time the script was analyzed for Smart Placement.
+                          The last time the script was analyzed for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
+                        type: string
+                      mode:
+                        description: |-
+                          (String) Apply Durable Object code updates immediately.
+                          Available values: "immediate", "deferred".
+                          Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
+
+                          Targeted placement mode.
+                          Available values: "smart", "targeted".
+                        type: string
+                      region:
+                        description: |-
+                          (String) Cloud region for targeted placement in format 'provider:region'.
+                          Cloud region for targeted placement in format 'provider:region'.
+                        type: string
+                      status:
+                        description: |-
+                          (String) Status of Smart Placement.
+                          Available values: "SUCCESS", "UNSUPPORTED_APPLICATION", "INSUFFICIENT_INVOCATIONS".
+                          Status of [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
+                          Available values: "SUCCESS", "UNSUPPORTED_APPLICATION", "INSUFFICIENT_INVOCATIONS".
+                        type: string
+                      target:
+                        description: (Attributes List) Array of placement targets
+                          (currently limited to single target). (see below for nested
+                          schema)
+                        items:
+                          properties:
+                            host:
+                              description: |-
+                                (String) TCP host and port for targeted placement.
+                                TCP host:port for targeted placement.
+                              type: string
+                            hostname:
+                              description: |-
+                                (String) HTTP hostname for targeted placement.
+                                HTTP hostname for targeted placement.
+                              type: string
+                            region:
+                              description: |-
+                                (String) Cloud region for targeted placement in format 'provider:region'.
+                                Cloud region in format 'provider:region'.
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                  placementMode:
+                    description: |-
+                      (String, Deprecated) Available values: "smart", "targeted".
+                      Available values: "smart", "targeted".
+                    type: string
+                  placementStatus:
+                    description: |-
+                      (String, Deprecated) Available values: "SUCCESS", "UNSUPPORTED_APPLICATION", "INSUFFICIENT_INVOCATIONS".
+                      Available values: "SUCCESS", "UNSUPPORTED_APPLICATION", "INSUFFICIENT_INVOCATIONS".
+                    type: string
+                  scriptName:
+                    description: |-
+                      (String) Name of the script, used in URLs and route configuration.
+                      Name of the script, used in URLs and route configuration.
+                    type: string
+                  startupTimeMs:
+                    description: (Number)
+                    type: number
+                  tailConsumers:
+                    description: (Attributes Set) List of Workers that will consume
+                      logs from the attached Worker. (see below for nested schema)
+                    items:
+                      properties:
+                        environment:
+                          description: |-
+                            (String) The environment of the script_name to bind to.
+                            Optional environment if the Worker utilizes one.
+                          type: string
+                        namespace:
+                          description: |-
+                            (String) The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+                            Optional dispatch namespace the script belongs to.
+                          type: string
+                        service:
+                          description: |-
+                            (String) Name of Worker to bind to.
+                            Name of Worker that is to be the consumer.
+                          type: string
+                      type: object
+                    type: array
+                  usageModel:
+                    description: |-
+                      (String) Usage model for the Worker invocations.
+                      Available values: "standard", "bundled", "unbound".
+                      Usage model for the Worker invocations.
+                      Available values: "standard", "bundled", "unbound".
+                    type: string
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

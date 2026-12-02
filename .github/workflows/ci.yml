@@ -3,33 +3,59 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  provider:
+  # Fast checks that run everywhere.
+  lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Shell scripts
+        run: shellcheck -S warning quickstart/*.sh provider/hack/*.sh
+      - name: Python scripts
+        run: python3 -m py_compile provider/hack/autoconfig.py gitops/cloudflare/examples/dashboard-links.py
+      - name: YAML manifests parse
+        run: |
+          python3 - <<'PY'
+          import glob, sys, yaml
+          bad = 0
+          for f in glob.glob("gitops/**/*.yaml", recursive=True):
+              try:
+                  list(yaml.safe_load_all(open(f)))
+              except yaml.YAMLError as e:
+                  print(f"{f}: {e}"); bad += 1
+          sys.exit(bad)
+          PY
+      - name: Generated config is in sync with the Terraform schema
+        working-directory: provider
+        run: |
+          python3 hack/autoconfig.py .
+          git diff --exit-code -- config/zz_autoconfig.go
+
+  # Full generate + build. It compiles the whole Cloudflare Terraform provider
+  # and needs about 16 GB of RAM: standard runners of public repositories, or a
+  # larger runner (set the BUILD_RUNNER repository variable to its label).
+  build:
+    if: github.event_name == 'workflow_dispatch' || vars.BUILD_RUNNER != ''
+    runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 120
-    env:
-      GOFLAGS: -p=2          # limit parallel compilation to stay within memory
     defaults:
       run:
         working-directory: provider
     steps:
-      - name: Free disk space (the Terraform provider build needs ~20 GB)
+      - name: Free disk space
         working-directory: /
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
           df -h /
-      - name: Add swap (compiling the Terraform provider needs more than the runner's RAM)
-        working-directory: /
-        run: |
-          sudo swapoff -a || true
-          sudo fallocate -l 12G /swapfile2 && sudo chmod 600 /swapfile2
-          sudo mkswap /swapfile2 && sudo swapon /swapfile2
-          free -h
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true

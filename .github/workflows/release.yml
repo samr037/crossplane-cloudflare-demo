@@ -8,7 +8,8 @@ permissions:
   contents: read
 jobs:
   package:
-    runs-on: ubuntu-latest
+    # Needs about 16 GB of RAM, see ci.yml.
+    runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 150
     permissions:
       contents: read

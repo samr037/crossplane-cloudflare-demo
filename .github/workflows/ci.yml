@@ -34,11 +34,6 @@ jobs:
                   print(f"{f}: {e}"); bad += 1
           sys.exit(bad)
           PY
-      - name: Generated config is in sync with the Terraform schema
-        working-directory: provider
-        run: |
-          python3 hack/autoconfig.py .
-          git diff --exit-code -- config/zz_autoconfig.go
 
   # Full generate + build. It compiles the whole Cloudflare Terraform provider
   # and needs about 16 GB of RAM: standard runners of public repositories, or a
@@ -47,8 +42,6 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || vars.BUILD_RUNNER != ''
     runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 150
-    env:
-      GOFLAGS: -p=2          # compile two packages at a time to stay within memory
     defaults:
       run:
         working-directory: provider
@@ -80,4 +73,6 @@ jobs:
       - name: Generated code is up to date
         run: git diff --exit-code -- . ':!go.sum'
       - name: Build
+        env:
+          GOFLAGS: -p=2      # two packages at a time: the controllers do not fit in memory otherwise
         run: go build ./...

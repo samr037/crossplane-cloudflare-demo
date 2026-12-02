@@ -3,3 +3,10 @@ provider/.cache/
 provider/.work/
 provider/third_party/terraform-provider-cloudflare/
 .DS_Store
+# never commit credentials
+*.env
+.env*
+**/secrets.yaml
+**/*secret*.yaml
+!gitops/cloudflare/secrets.example.yaml
+kubeconfig*

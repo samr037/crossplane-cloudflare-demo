@@ -54,7 +54,7 @@ if [ -z "${PROVIDER_PACKAGE:-}" ]; then
   case "$(uname -m)" in arm64|aarch64) ARCH=arm64 ;; *) ARCH=amd64 ;; esac
   step "build the provider package (linux/$ARCH)"
   command -v goimports >/dev/null || go install golang.org/x/tools/cmd/goimports@v0.38.0
-  export PATH="$PATH:$(go env GOPATH)/bin"
+  GOBIN_DIR="$(go env GOPATH)/bin"; export PATH="$PATH:$GOBIN_DIR"
   ( cd "$ROOT/provider" && git submodule update --init --quiet \
       && make generate && make build PLATFORMS="linux_${ARCH}" VERSION=v0.0.0-dev )
   crossplane xpkg push \

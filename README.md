@@ -219,7 +219,8 @@ export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_ZONE_ID=...
 
 Objects refused because of an account limit (for example the free plan's
 single IP list) are reported as skipped, not failed. Last run on the free
-plan: 53 passed, 2 skipped, 0 failed.
+plan: 55 passed, 0 failed. The full list of what has been tested, including
+IP list scale tests and malformed entries, is in [TESTS.md](TESTS.md).
 
 ## Repository layout
 
@@ -230,7 +231,7 @@ plan: 53 passed, 2 skipped, 0 failed.
 | [`gitops/cloudflare/`](gitops/cloudflare) | Provider, activation policy, ProviderConfigs, credentials format, examples. |
 | [`gitops/argocd/`](gitops/argocd) | Argo CD Applications (Crossplane, then Cloudflare). |
 | [`quickstart/`](quickstart) | kind quick start and cleanup. |
-| [`test/e2e/`](test/e2e) | End-to-end tests against a real account. |
+| [`test/e2e/`](test/e2e) | End-to-end tests against a real account; results in [`TESTS.md`](TESTS.md). |
 
 ## Things to know
 

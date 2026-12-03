@@ -23,6 +23,7 @@ the kinds of gitops/cloudflare/activation-policy.yaml active
 import json
 import os
 import random
+import re
 import string
 import subprocess
 import sys
@@ -268,11 +269,14 @@ def phase_create():
             msg = sync_message(o)
             if any(h in msg.lower() for h in QUOTA_HINTS):
                 skipped.add(o["metadata"]["name"] + o["kind"])
-                import re
                 m = re.findall(r'"message":\s*"([^"]+)"', msg)
                 record(f"create {o['kind']}", None, "account limit: " + (m[-1] if m else msg[-80:]), t0)
                 continue
-        record(f"create {o['kind']}", ok, f"external-name={e[:12]}" if ok else "not ready/absent", t0)
+        detail = f"external-name={e[:12]}"
+        if not ok:
+            m = re.findall(r'"message":\s*"([^"]+)"', sync_message(o))
+            detail = "not ready: " + (m[-1] if m else sync_message(o)[-100:] or "no error reported")
+        record(f"create {o['kind']}", ok, detail, t0)
 
 
 def phase_secrets():
@@ -361,7 +365,10 @@ def phase_delete():
             record("delete ZoneSetting (setting kept)", ok, "", t)
             continue
         gone_cf = wait(lambda p=path, i=ident: not exists(p, i), 60)
-        record(f"delete {o['kind']}", gone_k8s and gone_cf, "" if gone_cf else "still in Cloudflare", t)
+        detail = "" if gone_cf else "still in Cloudflare, delete it by hand"
+        if not gone_k8s:
+            detail = "deletion stuck: " + sync_message(o)[-100:]
+        record(f"delete {o['kind']}", gone_k8s and gone_cf, detail, t)
     for o, path, ident in imports:
         kubectl("delete", f"{o['kind'].lower()}.{o['apiVersion'].split('/')[0]}", o["metadata"]["name"],
                 "-n", NS, "--wait=true", "--timeout=120s", "--ignore-not-found")

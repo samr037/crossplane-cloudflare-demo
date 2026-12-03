@@ -74,8 +74,8 @@ flowchart TB
 |---|---|---|
 | A Cloudflare object | a manifest in `gitops/cloudflare/` | no |
 | Which kinds are enabled (CRDs) | one line in `activation-policy.yaml` | no |
-| The provider version | the tag in `provider.yaml` | no, CI builds it |
-| The Terraform provider version | `TERRAFORM_PROVIDER_VERSION`, then `make generate` | yes, in CI |
+| The provider version | the tag in `provider.yaml` | no, use a published package |
+| The Terraform provider version | `TERRAFORM_PROVIDER_VERSION`, then `hack/release.sh` | yes |
 
 ## Screenshots
 

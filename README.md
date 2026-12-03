@@ -235,7 +235,11 @@ make build PLATFORMS=linux_amd64 VERSION=v0.2.0
 ```
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds
-`linux/amd64` and `linux/arm64` and pushes the package to GHCR.
+`linux/amd64` and `linux/arm64` and pushes the package to GHCR. Linking the
+provider binary needs more than 16 GB of RAM, more than GitHub's standard
+runners offer: point the `RELEASE_RUNNER` repository variable at a larger or
+self-hosted runner. CI (`ci.yml`) regenerates the provider on every push and
+fails if the committed code is out of date.
 
 ## Credits
 

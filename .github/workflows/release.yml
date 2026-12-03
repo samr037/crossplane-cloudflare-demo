@@ -8,8 +8,9 @@ permissions:
   contents: read
 jobs:
   package:
-    # Needs about 16 GB of RAM, see ci.yml.
-    runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
+    # Linking the provider needs more than 16 GB of RAM: use a larger or
+    # self-hosted runner and put its label in the RELEASE_RUNNER variable.
+    runs-on: ${{ vars.RELEASE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 150
     permissions:
       contents: read

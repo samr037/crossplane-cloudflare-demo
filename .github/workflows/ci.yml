@@ -35,10 +35,12 @@ jobs:
           sys.exit(bad)
           PY
 
-  # Full generate + build. It compiles the whole Cloudflare Terraform provider
-  # and needs about 16 GB of RAM: standard runners of public repositories, or a
-  # larger runner (set the BUILD_RUNNER repository variable to its label).
-  build:
+  # Regenerates the provider from the Terraform schema and fails if the result
+  # differs from what is committed. Fits on a standard runner of a public
+  # repository (about 40 minutes). Linking the full provider binary does not
+  # (it needs more than 16 GB of RAM): that happens in release.yml, on the
+  # runner named by the RELEASE_RUNNER repository variable.
+  generate:
     if: github.event_name == 'workflow_dispatch' || vars.BUILD_RUNNER != ''
     runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 150
@@ -72,7 +74,3 @@ jobs:
         run: make generate
       - name: Generated code is up to date
         run: git diff --exit-code -- . ':!go.sum'
-      - name: Build
-        env:
-          GOFLAGS: -p=2      # two packages at a time: the controllers do not fit in memory otherwise
-        run: go build ./...

@@ -54,18 +54,20 @@ dashboard and Crossplane puts it back. Delete the object and the record is gone.
 ## How it works
 
 ```mermaid
-flowchart LR
-  subgraph git["Git"]
-    M["YAML manifests<br/>DnsRecord, Ruleset,<br/>WorkersScript, ..."]
+flowchart TB
+  G["📄 Git repository<br/>DnsRecord, Ruleset, WorkersScript, ..."]
+  subgraph K["Kubernetes cluster"]
+    direction TB
+    A["Argo CD or kubectl"]
+    API["Kubernetes API server"]
+    P["provider-cloudflare<br/><i>Cloudflare Terraform provider v5, in-process</i>"]
+    A --> API
+    API <-->|"watch spec, write status"| P
   end
-  subgraph k8s["Kubernetes"]
-    A["Argo CD / kubectl"] --> API["API server"]
-    API <--> P["provider-cloudflare<br/>(Crossplane provider)"]
-    P --- TF["Cloudflare Terraform<br/>provider v5, in-process"]
-  end
-  M --> A
-  TF -->|"HTTPS"| CF["Cloudflare API"]
-  CF -.->|"observe, drift"| P
+  CF[("☁️ Cloudflare API")]
+  G --> A
+  P -->|"create, update, delete"| CF
+  CF -.->|"observe, revert drift"| P
 ```
 
 | You change | Where | Rebuild? |
@@ -93,20 +95,19 @@ if someone edits it by hand.
 
 <img src="docs/images/dashboard-managed-marker.png" alt="Gateway policy showing the Managed by Crossplane description" width="360">
 
-## Quick start (kind)
+## Quick start (kind, about 1 minute)
 
-Requirements: Docker, [kind](https://kind.sigs.k8s.io/), kubectl, Helm, Go and
-the [crossplane CLI](https://docs.crossplane.io/latest/cli/) (Go and the CLI
-only to build the provider locally).
+Requirements: Docker, [kind](https://kind.sigs.k8s.io/), kubectl and Helm.
 
 1. Create a Cloudflare API token (My Profile → API Tokens → *Edit zone DNS*
    template, limited to one test zone).
 2. Run:
 
 ```console
-git clone --recurse-submodules https://github.com/samr037/crossplane-cloudflare-demo.git
+git clone https://github.com/samr037/crossplane-cloudflare-demo.git
 cd crossplane-cloudflare-demo
 
+export PROVIDER_PACKAGE=ghcr.io/samr037/crossplane-cloudflare-demo/provider-cloudflare:v0.1.0
 export CLOUDFLARE_API_TOKEN=...          # never printed, stored in a Secret
 export CLOUDFLARE_ACCOUNT_ID=...         # dashboard URL: dash.cloudflare.com/<account id>
 export CLOUDFLARE_ZONE_ID=...            # zone Overview page, right column
@@ -115,10 +116,9 @@ export CLOUDFLARE_ZONE_NAME=example.com  # your test zone
 ./quickstart/kind.sh
 ```
 
-The script creates a kind cluster, installs Crossplane, builds and installs
-the provider, then creates two DNS records on
-`crossplane-quickstart.<your zone>` (not proxied, pointing to a documentation
-IP). It ends with:
+The script creates a kind cluster, installs Crossplane and the provider, then
+creates two DNS records on `crossplane-quickstart.<your zone>` (not proxied,
+pointing to a documentation IP). It ends with:
 
 ```text
 NAME                                                SYNCED   READY   EXTERNAL-NAME
@@ -132,18 +132,17 @@ NAME                                               SYNCED   READY   EXTERNAL-NAM
 zone.zone.cloudflare.m.crossplane.io/example-com   True     True    <zone id>
 ```
 
-followed by the dashboard link of each object. A full run takes about 20
-minutes the first time (the provider compiles the Terraform provider), then a
-few minutes.
+followed by the dashboard link of each object.
+
+To build the provider from source instead, leave `PROVIDER_PACKAGE` unset
+(needs Go and the crossplane CLI, `git clone --recurse-submodules`, about 20
+minutes the first time).
 
 Clean up (deletes the records from Cloudflare, then the cluster):
 
 ```console
 ./quickstart/cleanup.sh
 ```
-
-Already published a package? Skip the build with
-`PROVIDER_PACKAGE=ghcr.io/<owner>/crossplane-cloudflare-demo/provider-cloudflare:<tag> ./quickstart/kind.sh`.
 
 ## Examples
 

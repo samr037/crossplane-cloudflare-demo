@@ -1,6 +1,9 @@
 # The provider runs the Cloudflare Terraform provider in-process (no-fork):
 # no terraform CLI and no provider binary are shipped in the image.
 FROM alpine:3.24.4
+LABEL org.opencontainers.image.source="https://github.com/samr037/crossplane-cloudflare-demo" \
+      org.opencontainers.image.description="Crossplane provider for Cloudflare" \
+      org.opencontainers.image.licenses="Apache-2.0"
 RUN apk --no-cache add ca-certificates
 
 ARG TARGETOS

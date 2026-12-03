@@ -28,7 +28,7 @@ make generate
 [ -z "$(git status --porcelain -- . ':!go.sum')" ] || { echo "generated code differs from the commit"; exit 1; }
 
 echo "==> build linux/amd64 + linux/arm64 ($VERSION)"
-make build PLATFORMS="linux_amd64 linux_arm64" VERSION="$VERSION"
+make build.all PLATFORMS="linux_amd64 linux_arm64" VERSION="$VERSION"
 
 echo "==> push $PKG"
 crossplane xpkg push \

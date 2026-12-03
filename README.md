@@ -194,6 +194,33 @@ spec:
 `./gitops/cloudflare/examples/dashboard-links.py` prints the dashboard URL of
 every managed object.
 
+## Tests
+
+`test/e2e/run.sh` creates a throw-away kind cluster, installs the provider and
+runs `test/e2e/e2e.py` against a real account. Every check is made in
+Kubernetes and again through the Cloudflare API; objects use a random prefix
+and are always deleted.
+
+```console
+export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_ZONE_ID=... CLOUDFLARE_ZONE_NAME=example.com
+./test/e2e/run.sh        # about 3 minutes with the published package
+```
+
+| Phase | What is checked |
+|---|---|
+| Import | Account and Zone adopted read-only (`Observe`) |
+| Create | 17 kinds Ready and present in Cloudflare: DnsRecord, ZoneSetting, RuleList, TurnstileWidget, WorkersScript, KV, D1, Queue, Tunnel + config + virtual network, Access group / policy / application / service token, Gateway list and policy |
+| Optional | R2 bucket + CORS (`E2E_R2=1`), user and account API tokens (`CLOUDFLARE_USER_TOKENS_TOKEN`, `CLOUDFLARE_ACCOUNT_TOKENS_TOKEN`) |
+| Secrets | Service token secret and API token values written to Kubernetes Secrets |
+| Marker | `Managed by Crossplane: <ns>/<name>` present in Cloudflare |
+| Update | DNS content and TTL, Access group name changed through the CRD |
+| Drift | DNS record and Access group edited through the API, then restored |
+| Delete | Every object gone from Cloudflare; imports untouched; settings released, not deleted |
+
+Objects refused because of an account limit (for example the free plan's
+single IP list) are reported as skipped, not failed. Last run on the free
+plan: 53 passed, 2 skipped, 0 failed.
+
 ## Repository layout
 
 | Path | What |
@@ -203,6 +230,7 @@ every managed object.
 | [`gitops/cloudflare/`](gitops/cloudflare) | Provider, activation policy, ProviderConfigs, credentials format, examples. |
 | [`gitops/argocd/`](gitops/argocd) | Argo CD Applications (Crossplane, then Cloudflare). |
 | [`quickstart/`](quickstart) | kind quick start and cleanup. |
+| [`test/e2e/`](test/e2e) | End-to-end tests against a real account. |
 
 ## Things to know
 

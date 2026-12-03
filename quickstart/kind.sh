@@ -108,7 +108,7 @@ awk 'BEGIN{RS="---"} /name: default,/{print}' "$GITOPS/cloudflare/providerconfig
 kubectl get providerconfigs.cloudflare.m.crossplane.io -n "$NS"
 
 # ---------------------------------------------------------------- demo
-if [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ] && [ -n "${CLOUDFLARE_ZONE_ID:-}" ] && [ -n "${CLOUDFLARE_ZONE_NAME:-}" ]; then
+if [ "${QUICKSTART_DEMO:-1}" = 1 ] && [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ] && [ -n "${CLOUDFLARE_ZONE_ID:-}" ] && [ -n "${CLOUDFLARE_ZONE_NAME:-}" ]; then
   step "demo: import account and zone, create two DNS records on crossplane-quickstart.${CLOUDFLARE_ZONE_NAME}"
   for f in 00-account-and-zone.yaml 10-dns.yaml; do
     sed -e "s#<ACCOUNT_ID>#${CLOUDFLARE_ACCOUNT_ID}#g" \

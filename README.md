@@ -54,17 +54,18 @@ dashboard and Crossplane puts it back. Delete the object and the record is gone.
 ## How it works
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 360, "nodeSpacing": 40, "rankSpacing": 45}}}%%
 flowchart TB
-  G["📄 Git repository<br/>DnsRecord, Ruleset, WorkersScript, ..."]
+  G["Git repository: DnsRecord, Ruleset, WorkersScript, ..."]
   subgraph K["Kubernetes cluster"]
     direction TB
     A["Argo CD or kubectl"]
     API["Kubernetes API server"]
-    P["provider-cloudflare<br/><i>Cloudflare Terraform provider v5, in-process</i>"]
+    P["provider-cloudflare (Cloudflare Terraform provider v5, in-process)"]
     A --> API
     API <-->|"watch spec, write status"| P
   end
-  CF[("☁️ Cloudflare API")]
+  CF[("Cloudflare API")]
   G --> A
   P -->|"create, update, delete"| CF
   CF -.->|"observe, revert drift"| P

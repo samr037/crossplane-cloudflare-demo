@@ -56,7 +56,7 @@ hostnames in public CT logs. The demo manifests avoid all of them.
 
 ### Supply chain
 
-- The image is built from source in CI; it contains the provider binary and
+- The image is built from source with `provider/hack/release.sh`; it contains the provider binary and
   CA certificates only (no terraform CLI, no shell tools beyond Alpine's base).
 - GitHub Actions are pinned to commit SHAs, workflows run with read-only
   permissions by default, and Dependabot proposes updates for actions and Go

@@ -234,12 +234,18 @@ make generate                                   # vendors the new provider, rege
 make build PLATFORMS=linux_amd64 VERSION=v0.2.0
 ```
 
-Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds
-`linux/amd64` and `linux/arm64` and pushes the package to GHCR. Linking the
-provider binary needs more than 16 GB of RAM, more than GitHub's standard
-runners offer: point the `RELEASE_RUNNER` repository variable at a larger or
-self-hosted runner. CI (`ci.yml`) regenerates the provider on every push and
-fails if the committed code is out of date.
+Releases are built on a workstation: linking the provider binary needs about
+24 GB of RAM, more than GitHub's standard runners offer.
+
+```console
+gh auth refresh -s write:packages
+gh auth token | docker login ghcr.io -u "$(gh api user --jq .login)" --password-stdin
+./hack/release.sh v0.1.0            # linux/amd64 + linux/arm64, pushed to GHCR
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+CI (`ci.yml`) regenerates the provider on every push and fails if the
+committed code is out of date.
 
 ## Credits
 

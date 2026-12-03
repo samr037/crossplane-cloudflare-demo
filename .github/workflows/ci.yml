@@ -38,11 +38,9 @@ jobs:
   # Regenerates the provider from the Terraform schema and fails if the result
   # differs from what is committed. Fits on a standard runner of a public
   # repository (about 40 minutes). Linking the full provider binary does not
-  # (it needs more than 16 GB of RAM): that happens in release.yml, on the
-  # runner named by the RELEASE_RUNNER repository variable.
+  # (it needs about 24 GB of RAM): releases are built with provider/hack/release.sh.
   generate:
-    if: github.event_name == 'workflow_dispatch' || vars.BUILD_RUNNER != ''
-    runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 150
     defaults:
       run:

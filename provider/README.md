@@ -30,8 +30,8 @@ sed -i 's/^export TERRAFORM_PROVIDER_VERSION ?= .*/export TERRAFORM_PROVIDER_VER
 make generate
 # 3. build the package
 make build PLATFORMS=linux_arm64 VERSION=v0.2.0
-# 4. push it
-crossplane xpkg push -f _output/xpkg/linux_arm64/*.xpkg <registry>/provider-cloudflare:v0.2.0
+# 4. or do 2-4 for both architectures and push to GHCR
+./hack/release.sh v0.2.0
 ```
 
 The first build compiles the Terraform provider itself (about 10 minutes);

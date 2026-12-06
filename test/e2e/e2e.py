@@ -376,9 +376,34 @@ def phase_delete():
 
 
 # ------------------------------------------------------------------ main
+def phase_validation():
+    """IP list entries checked at admission (gitops/cloudflare/validation-ip.yaml).
+
+    Server-side dry-run only: nothing reaches Cloudflare."""
+    print("\n# validation (kubectl apply --dry-run=server)")
+    if subprocess.run(["kubectl", "get", "validatingadmissionpolicy", "cloudflare-rulelist-ips"],
+                      capture_output=True).returncode:
+        record("IP list validation policy installed", None, "policy not installed")
+        return
+    cases = {"192.0.2.10": True, "198.51.100.0/24": True, "2001:db8::/64": True,
+             "999.1.1.1": False, "192.0.2.1/24": False, "10.0.0.0/7": False,
+             "2001:DB8::1": False, "198.51.100.7/32": False}
+    for value, allowed in cases.items():
+        for kind, fp in (("RuleList", {**A, "kind": "ip", "name": "e2e_probe",
+                                       "items": [{"ip": "192.0.2.20"}, {"ip": value}]}),
+                         ("RuleListItem", {**A, "listId": "0" * 32, "ip": value})):
+            obj = mr(kind, "security", "probe", fp)
+            p = subprocess.run(["kubectl", "apply", "--dry-run=server", "-f", "-"],
+                               input=json.dumps(obj), text=True, capture_output=True)
+            ok = (p.returncode == 0) == allowed
+            detail = "" if p.returncode == 0 else p.stderr.split("denied request: ")[-1].strip()[:90]
+            record(f"{kind} {value!r} {'accepted' if allowed else 'refused'}", ok, detail)
+
+
 def main():
     print(f"provider-cloudflare e2e, prefix {PREFIX}, namespace {NS}, zone {ZONE_NAME}")
     setup()
+    phase_validation()
     try:
         phase_create()
         phase_secrets()

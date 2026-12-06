@@ -1,0 +1,127 @@
+# Refuse IP list entries that Cloudflare would reject or rewrite, at
+# `kubectl apply` time instead of at the next reconcile.
+#
+# The generated CRDs only check that `ip` is a string. Without these policies
+# a bad entry is accepted by Kubernetes, refused by the Cloudflare API, and the
+# object stays Synced=False until the YAML is fixed.
+#
+# Accepted, as measured against the Cloudflare API:
+# - an IPv4 or IPv6 address in canonical form (lowercase, zeros compressed);
+#   Cloudflare stores `2001:DB8::1` as `2001:db8::1`, which would show as drift
+# - an IPv4 CIDR /8 to /31 or an IPv6 CIDR /12 to /127 without host bits;
+#   a /32 or /128 is stored as a bare address, so write the address instead
+# Refused by Cloudflare anyway: host bits set, shorter prefixes, IPv4-mapped
+# IPv6 (::ffff:a.b.c.d).
+#
+# Only CREATE and spec changes are checked, so Crossplane can always update
+# metadata and remove finalizers, even on objects created before the policy.
+#
+# Requires Kubernetes 1.31+ (CEL IP/CIDR library, lists.slice).
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: cloudflare-rulelist-ips
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["security.cloudflare.m.crossplane.io"]
+      apiVersions: ["*"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["rulelists"]
+  # only check what the user changes: metadata, finalizer and status updates by
+  # Crossplane, and objects created before this policy, are never blocked
+  matchConditions:
+  - name: spec-changed
+    expression: request.operation == 'CREATE' || object.spec != oldObject.spec
+  variables:
+  - name: ips
+    expression: >-
+      (has(object.spec.forProvider) && has(object.spec.forProvider.items)
+        ? object.spec.forProvider.items.filter(i, has(i.ip)).map(i, i.ip) : [])
+      + (has(object.spec.initProvider) && has(object.spec.initProvider.items)
+        ? object.spec.initProvider.items.filter(i, has(i.ip)).map(i, i.ip) : [])
+  - name: bad
+    expression: >-
+      variables.ips.filter(v, !(isIP(v) ? string(ip(v)) == v
+        : isCIDR(v) && string(cidr(v).masked()) == v
+          && (cidr(v).ip().family() == 4
+                ? cidr(v).prefixLength() >= 8 && cidr(v).prefixLength() <= 31
+                : cidr(v).prefixLength() >= 12 && cidr(v).prefixLength() <= 127)))
+  validations:
+  - expression: size(variables.bad) == 0
+    reason: Invalid
+    messageExpression: >-
+      string(size(variables.bad)) + ' IP list entr' + (size(variables.bad) == 1 ? 'y' : 'ies')
+      + ' refused: ' + variables.bad.slice(0, size(variables.bad) < 10 ? size(variables.bad) : 10).map(v, '"' + v + '"' + (
+        isIP(v) ? ' (write ' + string(ip(v)) + ')'
+        : !isCIDR(v) ? ' (not an IP address or CIDR)'
+        : (cidr(v).ip().family() == 4 && cidr(v).prefixLength() == 32)
+          || (cidr(v).ip().family() == 6 && cidr(v).prefixLength() == 128)
+          ? ' (write ' + string(cidr(v).ip()) + ')'
+        : cidr(v).prefixLength() < (cidr(v).ip().family() == 4 ? 8 : 12)
+          ? ' (prefix too short: IPv4 /8 minimum, IPv6 /12 minimum)'
+        : ' (write ' + string(cidr(v).masked()) + ')')).join(', ')
+      + (size(variables.bad) > 10 ? ', ...' : '')
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: cloudflare-rulelist-ips
+spec:
+  policyName: cloudflare-rulelist-ips
+  validationActions: [Deny]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: cloudflare-rulelistitem-ip
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["security.cloudflare.m.crossplane.io"]
+      apiVersions: ["*"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["rulelistitems"]
+  # only check what the user changes: metadata, finalizer and status updates by
+  # Crossplane, and objects created before this policy, are never blocked
+  matchConditions:
+  - name: spec-changed
+    expression: request.operation == 'CREATE' || object.spec != oldObject.spec
+  variables:
+  - name: ips
+    expression: >-
+      (has(object.spec.forProvider) && has(object.spec.forProvider.ip) ? [object.spec.forProvider.ip] : [])
+      + (has(object.spec.initProvider) && has(object.spec.initProvider.ip) ? [object.spec.initProvider.ip] : [])
+  - name: bad
+    expression: >-
+      variables.ips.filter(v, !(isIP(v) ? string(ip(v)) == v
+        : isCIDR(v) && string(cidr(v).masked()) == v
+          && (cidr(v).ip().family() == 4
+                ? cidr(v).prefixLength() >= 8 && cidr(v).prefixLength() <= 31
+                : cidr(v).prefixLength() >= 12 && cidr(v).prefixLength() <= 127)))
+  validations:
+  - expression: size(variables.bad) == 0
+    reason: Invalid
+    messageExpression: >-
+      string(size(variables.bad)) + ' IP list entr' + (size(variables.bad) == 1 ? 'y' : 'ies')
+      + ' refused: ' + variables.bad.slice(0, size(variables.bad) < 10 ? size(variables.bad) : 10).map(v, '"' + v + '"' + (
+        isIP(v) ? ' (write ' + string(ip(v)) + ')'
+        : !isCIDR(v) ? ' (not an IP address or CIDR)'
+        : (cidr(v).ip().family() == 4 && cidr(v).prefixLength() == 32)
+          || (cidr(v).ip().family() == 6 && cidr(v).prefixLength() == 128)
+          ? ' (write ' + string(cidr(v).ip()) + ')'
+        : cidr(v).prefixLength() < (cidr(v).ip().family() == 4 ? 8 : 12)
+          ? ' (prefix too short: IPv4 /8 minimum, IPv6 /12 minimum)'
+        : ' (write ' + string(cidr(v).masked()) + ')')).join(', ')
+      + (size(variables.bad) > 10 ? ', ...' : '')
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: cloudflare-rulelistitem-ip
+spec:
+  policyName: cloudflare-rulelistitem-ip
+  validationActions: [Deny]

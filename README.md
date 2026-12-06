@@ -208,6 +208,7 @@ export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_ZONE_ID=...
 
 | Phase | What is checked |
 |---|---|
+| Validation | Bad IP list entries refused at admission, good ones accepted (server-side dry-run) |
 | Import | Account and Zone adopted read-only (`Observe`) |
 | Create | 17 kinds Ready and present in Cloudflare: DnsRecord, ZoneSetting, RuleList, TurnstileWidget, WorkersScript, KV, D1, Queue, Tunnel + config + virtual network, Access group / policy / application / service token, Gateway list and policy |
 | Optional | R2 bucket + CORS (`E2E_R2=1`), user and account API tokens (`CLOUDFLARE_USER_TOKENS_TOKEN`, `CLOUDFLARE_ACCOUNT_TOKENS_TOKEN`) |
@@ -219,7 +220,8 @@ export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_ZONE_ID=...
 
 Objects refused because of an account limit (for example the free plan's
 single IP list) are reported as skipped, not failed. Last run on the free
-plan: 55 passed, 0 failed. The full list of what has been tested, including
+plan: 69 of 71 checks passed, 0 failed, 2 skipped (the account's single IP list
+was in use). The full list of what has been tested, including
 IP list scale tests and malformed entries, is in [TESTS.md](TESTS.md).
 
 ## Repository layout
@@ -245,6 +247,11 @@ IP list scale tests and malformed entries, is in [TESTS.md](TESTS.md).
 - **Import instead of recreate.** `managementPolicies: ["Observe"]` plus the
   `crossplane.io/external-name` annotation adopts an existing object
   read-only; composite import IDs (`<account_id>/<id>`) are generated.
+- **The CRDs only check types.** upjet does not carry the Terraform
+  validators over, so a bad value is accepted by `kubectl` and refused by
+  Cloudflare at reconcile time (`Synced=False`). IP list entries are checked
+  at admission by [`gitops/cloudflare/validation-ip.yaml`](gitops/cloudflare/validation-ip.yaml)
+  (Kubernetes 1.31+); other fields need their own ValidatingAdmissionPolicy.
 - **Drift is reverted, not prevented.** Restrict dashboard write access in
   Cloudflare if nobody should edit by hand.
 - **Not covered** (not in the Terraform provider): Vectorize, Containers,

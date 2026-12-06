@@ -6,10 +6,11 @@ the Cloudflare API. Runs were made on the free Cloudflare plan.
 
 | Suite | Result |
 |---|---|
-| End-to-end (`test/e2e/run.sh`, with R2 and API tokens) | **55 / 55** in 219 s |
+| End-to-end (`test/e2e/run.sh`, with R2 and API tokens) | **69 / 71**, 0 failed (2 skipped: the account's single IP list was in use) |
 | Resource kinds created and deleted | **21** |
 | IP list lifecycle and scale (50 → 2,000 entries) | **13 / 13** |
 | Malformed IP entries | **5 / 5** refused without damage |
+| IP list admission policy | **50 / 50** (lab) + 16 / 16 in e2e |
 
 ## End-to-end suite
 
@@ -96,8 +97,32 @@ accepts any value. The Cloudflare API refuses it at reconcile time.
 | `"192.0.2.1 "` | same | ✅ |
 | `::gg` | same | ✅ |
 
-Open: a CEL rule (`isIP(self) || isCIDR(self)`) so that `kubectl apply`
-refuses these entries directly.
+### Admission validation
+
+[`gitops/cloudflare/validation-ip.yaml`](gitops/cloudflare/validation-ip.yaml)
+refuses these entries at `kubectl apply`, for `RuleList` and `RuleListItem`.
+Its rules come from probing the Cloudflare API: IPv4 CIDR /8 to /32, IPv6
+/12 to /128, no host bits, no IPv4-mapped IPv6, and Cloudflare rewrites
+uppercase IPv6, leading zeros and /32 or /128 into a bare address, which would
+show as permanent drift, so the policy asks for the canonical form.
+
+| Value | Accepted | Message |
+|---|---|---|
+| `192.0.2.10`, `198.51.100.0/24`, `10.0.0.0/8`, `2001:db8::1`, `2001:db8::/64`, `2000::/12`, `2001:db8::/127` | ✅ | |
+| `999.1.1.1`, `not-an-ip`, `192.0.2.1/33`, `"192.0.2.1 "`, `::gg`, `010.0.0.1`, `::ffff:192.0.2.1`, `""` | ❌ | `(not an IP address or CIDR)` |
+| `192.0.2.1/24` | ❌ | `(write 192.0.2.0/24)` |
+| `10.0.0.0/7`, `2001::/11` | ❌ | `(prefix too short: IPv4 /8 minimum, IPv6 /12 minimum)` |
+| `2001:DB8::1`, `2001:0db8::1`, `2001:db8::1/128` | ❌ | `(write 2001:db8::1)` |
+| `198.51.100.7/32` | ❌ | `(write 198.51.100.7)` |
+
+All 22 values were checked on both kinds (44 checks), plus:
+
+| Check | Result |
+|---|---|
+| Live list of 1,994 entries accepted | ✅ |
+| 3,015 entries with 15 bad ones: refused in 0.12 s, message lists the first 10 | ✅ |
+| Object created before the policy with a bad entry: metadata updates and deletion still work, spec changes refused | ✅ |
+| e2e phase `validation`: 16 server-side dry-runs, nothing sent to Cloudflare | ✅ 16 / 16 |
 
 ## Packaging
 

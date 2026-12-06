@@ -4,4 +4,5 @@ resources:
   - namespace.yaml
   - provider.yaml
   - activation-policy.yaml
+  - validation-ip.yaml
   - providerconfigs.yaml

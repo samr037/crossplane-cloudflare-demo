@@ -11,3 +11,7 @@ provider/third_party/terraform-provider-cloudflare/
 !gitops/cloudflare/secrets.example.yaml
 kubeconfig*
 test/e2e/report.md
+
+# Python
+__pycache__/
+*.pyc

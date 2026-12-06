@@ -86,7 +86,8 @@ kubectl get pods -n crossplane-system
 
 # ---------------------------------------------------------------- provider
 step "provider $PROVIDER_PACKAGE"
-kubectl apply -f "$GITOPS/cloudflare/namespace.yaml" -f "$GITOPS/cloudflare/activation-policy.yaml" >/dev/null
+kubectl apply -f "$GITOPS/cloudflare/namespace.yaml" -f "$GITOPS/cloudflare/activation-policy.yaml" \
+  -f "$GITOPS/cloudflare/validation-ip.yaml" >/dev/null
 sed "s#^  package: .*#  package: ${PROVIDER_PACKAGE}#" "$GITOPS/cloudflare/provider.yaml" | kubectl apply -f - >/dev/null
 kubectl wait providers.pkg.crossplane.io/provider-cloudflare --for=condition=Healthy --timeout=10m
 kubectl wait crd/providerconfigs.cloudflare.m.crossplane.io --for=condition=Established --timeout=5m

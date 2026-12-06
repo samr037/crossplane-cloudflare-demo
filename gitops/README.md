@@ -4,6 +4,7 @@
 |---|---|---|
 | Manage a Cloudflare object | add a manifest in `cloudflare/resources/` | no |
 | Use a new kind (more CRDs) | add one line in `cloudflare/activation-policy.yaml` | no |
+| Refuse bad input at `kubectl apply` | add a ValidatingAdmissionPolicy next to `cloudflare/validation-ip.yaml` | no |
 | Upgrade / roll back the provider | the tag in `cloudflare/provider.yaml` | no (CI already built it) |
 | Pick up a new Terraform provider version | `provider-cloudflare` repo: `make generate && make build`, push the package | yes, in CI |
 

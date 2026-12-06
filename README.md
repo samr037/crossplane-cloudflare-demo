@@ -220,7 +220,7 @@ export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_ZONE_ID=...
 
 Objects refused because of an account limit (for example the free plan's
 single IP list) are reported as skipped, not failed. Last run on the free
-plan: 69 of 71 checks passed, 0 failed, 2 skipped (the account's single IP list
+plan: 71 of 73 checks passed, 0 failed, 2 skipped (the account's single IP list
 was in use). The full list of what has been tested, including
 IP list scale tests and malformed entries, is in [TESTS.md](TESTS.md).
 
@@ -252,6 +252,16 @@ Cloudflare. Results of every suite: [TESTS.md](TESTS.md).
 - **Import instead of recreate.** `managementPolicies: ["Observe"]` plus the
   `crossplane.io/external-name` annotation adopts an existing object
   read-only; composite import IDs (`<account_id>/<id>`) are generated.
+  [`gitops/cloudflare/ownership.yaml`](gitops/cloudflare/ownership.yaml)
+  refuses taking an existing object with full management unless the
+  namespace is labelled `cloudflare.crossplane.io/allow-adoption=true`: two
+  objects on one Cloudflare object overwrite each other, and deleting one
+  deletes it for both.
+- **Same names.** Cloudflare refuses a second queue, tunnel, Access
+  application or list with an existing name, but adds a second DNS record
+  with an existing name next to the first one. Give each namespace its DNS
+  names with the `cloudflare.crossplane.io/dns-names` annotation
+  (same file).
 - **The CRDs only check types.** upjet does not carry the Terraform
   validators over, so a bad value is accepted by `kubectl` and refused by
   Cloudflare at reconcile time (`Synced=False`). IP list entries are checked

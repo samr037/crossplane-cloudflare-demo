@@ -1,0 +1,145 @@
+# Who may point a Kubernetes object at an existing Cloudflare object.
+#
+# Measured on a test account (see TESTS.md, "Same name and double owner"):
+# - Two objects with the same crossplane.io/external-name overwrite each
+#   other at every reconcile, and deleting one deletes the Cloudflare object
+#   under the other, which then recreates it with a new ID.
+# - A DNS record with the name of an existing one is added next to it, without
+#   error: an A record then answers with both addresses.
+# Objects with unique names (queues, tunnels, Access applications, lists,
+# D1, KV, R2) are refused by Cloudflare and need no policy.
+#
+# cloudflare-adoption-guard: an object may take an existing Cloudflare object
+# (external-name set by a person, or Observe-only import switched to full
+# management) only read-only, with managementPolicies: ["Observe"], unless its
+# namespace has the label cloudflare.crossplane.io/allow-adoption=true. The
+# provider's own updates are not checked. Restoring a cluster from manifests
+# that carry external names therefore needs that label for the time of the
+# restore.
+#
+# cloudflare-dns-scope: when a namespace has the annotation
+# cloudflare.crossplane.io/dns-names (comma-separated domain suffixes, e.g.
+# "dev.example.com"), its DNS records must use a full name inside one of them.
+# Namespaces without the annotation are not restricted.
+#
+# Requires Kubernetes 1.30+.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: cloudflare-adoption-guard
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups:
+      - "access.cloudflare.m.crossplane.io"
+      - "apishield.cloudflare.m.crossplane.io"
+      - "casb.cloudflare.m.crossplane.io"
+      - "devices.cloudflare.m.crossplane.io"
+      - "dex.cloudflare.m.crossplane.io"
+      - "dlp.cloudflare.m.crossplane.io"
+      - "dns.cloudflare.m.crossplane.io"
+      - "email.cloudflare.m.crossplane.io"
+      - "gateway.cloudflare.m.crossplane.io"
+      - "iam.cloudflare.m.crossplane.io"
+      - "intel.cloudflare.m.crossplane.io"
+      - "media.cloudflare.m.crossplane.io"
+      - "network.cloudflare.m.crossplane.io"
+      - "observability.cloudflare.m.crossplane.io"
+      - "pages.cloudflare.m.crossplane.io"
+      - "performance.cloudflare.m.crossplane.io"
+      - "security.cloudflare.m.crossplane.io"
+      - "storage.cloudflare.m.crossplane.io"
+      - "tls.cloudflare.m.crossplane.io"
+      - "traffic.cloudflare.m.crossplane.io"
+      - "tunnel.cloudflare.m.crossplane.io"
+      - "workers.cloudflare.m.crossplane.io"
+      - "zerotrust.cloudflare.m.crossplane.io"
+      - "zone.cloudflare.m.crossplane.io"
+      apiVersions: ["*"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["*"]
+  matchConditions:
+  - name: not-the-provider
+    expression: "!request.userInfo.username.matches('^system:serviceaccount:[^:]+:provider-cloudflare-')"
+  variables:
+  - name: ext
+    expression: >-
+      has(object.metadata.annotations) && 'crossplane.io/external-name' in object.metadata.annotations
+        ? object.metadata.annotations['crossplane.io/external-name'] : ''
+  - name: oldExt
+    expression: >-
+      oldObject != null && has(oldObject.metadata.annotations)
+        && 'crossplane.io/external-name' in oldObject.metadata.annotations
+        ? oldObject.metadata.annotations['crossplane.io/external-name'] : ''
+  - name: readOnly
+    expression: has(object.spec.managementPolicies) && object.spec.managementPolicies == ['Observe']
+  - name: oldReadOnly
+    expression: >-
+      oldObject != null && has(oldObject.spec.managementPolicies)
+        && oldObject.spec.managementPolicies == ['Observe']
+  - name: allowed
+    expression: >-
+      has(namespaceObject.metadata.labels)
+        && namespaceObject.metadata.labels[?'cloudflare.crossplane.io/allow-adoption'].orValue('') == 'true'
+  validations:
+  - expression: >-
+      variables.ext == '' || variables.readOnly || variables.allowed
+        || (request.operation == 'UPDATE' && variables.ext == variables.oldExt && !variables.oldReadOnly)
+    reason: Forbidden
+    messageExpression: >-
+      'crossplane.io/external-name "' + variables.ext + '" takes an existing Cloudflare object: '
+      + 'import it read-only with managementPolicies: ["Observe"], or label the namespace '
+      + 'cloudflare.crossplane.io/allow-adoption=true to manage it from here'
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: cloudflare-adoption-guard
+spec:
+  policyName: cloudflare-adoption-guard
+  validationActions: [Deny]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: cloudflare-dns-scope
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["dns.cloudflare.m.crossplane.io"]
+      apiVersions: ["*"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["dnsrecords"]
+  # matchConditions cannot read the namespace: the opt-in check is a variable
+  matchConditions:
+  - name: not-the-provider
+    expression: "!request.userInfo.username.matches('^system:serviceaccount:[^:]+:provider-cloudflare-')"
+  variables:
+  - name: suffixes
+    expression: >-
+      (has(namespaceObject.metadata.annotations)
+        ? namespaceObject.metadata.annotations[?'cloudflare.crossplane.io/dns-names'].orValue('') : '')
+        .split(',').map(s, s.trim().lowerAscii()).filter(s, s != '')
+  - name: name
+    expression: >-
+      has(object.spec.forProvider) && has(object.spec.forProvider.name)
+        ? object.spec.forProvider.name.lowerAscii() : ''
+  validations:
+  - expression: >-
+      variables.suffixes.size() == 0
+        || variables.suffixes.exists(s, variables.name == s || variables.name.endsWith('.' + s))
+    reason: Forbidden
+    messageExpression: >-
+      'DNS name "' + variables.name + '" is outside this namespace: use a full name ending in '
+      + variables.suffixes.join(' or ') + ' (annotation cloudflare.crossplane.io/dns-names)'
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: cloudflare-dns-scope
+spec:
+  policyName: cloudflare-dns-scope
+  validationActions: [Deny]

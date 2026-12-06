@@ -5,4 +5,5 @@ resources:
   - provider.yaml
   - activation-policy.yaml
   - validation-ip.yaml
+  - ownership.yaml
   - providerconfigs.yaml

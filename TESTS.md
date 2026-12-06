@@ -6,11 +6,12 @@ the Cloudflare API. Runs were made on the free Cloudflare plan.
 
 | Suite | Result |
 |---|---|
-| End-to-end (`test/e2e/run.sh`, with R2 and API tokens) | **69 / 71**, 0 failed (2 skipped: the account's single IP list was in use) |
+| End-to-end (`test/e2e/run.sh`, with R2 and API tokens, both policies installed) | **71 / 73**, 0 failed (2 skipped: the account's single IP list was in use) |
 | Resource kinds created and deleted | **21** |
 | IP list lifecycle and scale (50 → 2,000 entries) | **13 / 13** |
 | Malformed IP entries | **5 / 5** refused without damage |
 | Provider upgrade (`test/upgrade/run.sh`) | **94 / 96**, 0 failed; 24 / 24 upgrade checks |
+| Same name and double owner (measured) | 7 cases, 2 risks, both covered by `ownership.yaml` (20 / 20) |
 | IP list admission policy | **50 / 50** (lab) + 16 / 16 in e2e |
 
 ## End-to-end suite
@@ -124,6 +125,35 @@ All 22 values were checked on both kinds (44 checks), plus:
 | 3,015 entries with 15 bad ones: refused in 0.12 s, message lists the first 10 | ✅ |
 | Object created before the policy with a bad entry: metadata updates and deletion still work, spec changes refused | ✅ |
 | e2e phase `validation`: 16 server-side dry-runs, nothing sent to Cloudflare | ✅ 16 / 16 |
+
+## Same name and double owner
+
+Measured on the test account: an object created directly in Cloudflare plays
+the production object, then a Kubernetes object asks for the same name.
+
+| Case | What Cloudflare and the provider do | Risk |
+|---|---|---|
+| `Queue`, `ZeroTrustTunnelCloudflared`, `ZeroTrustAccessApplication` with an existing name | Refused (`already taken`, `already exists`), existing object untouched, also after deleting the Kubernetes object | none |
+| `DnsRecord` A, existing name, same IP | Refused: `An identical record already exists` | none |
+| `DnsRecord` CNAME on a name with an A record | Refused | none |
+| `DnsRecord` A, existing name, other IP | **Added next to it**: the name answers with both addresses | DNS scope policy |
+| `WorkersScript` with an existing name | Not overwritten: the provider finds the script but cannot attach it (`cannot find id in tfstate`), stays `Synced=False` while showing `Ready=True`; deleting the object leaves the script | low, misleading status |
+| Two objects with the same `crossplane.io/external-name` | **Each reconcile writes its own value** (`owner-b`, `owner-a`, `owner-b`, ...); deleting one deletes the record, the other recreates it with a new ID | adoption guard |
+
+[`gitops/cloudflare/ownership.yaml`](gitops/cloudflare/ownership.yaml) checks, on the lab:
+
+| Check | Result |
+|---|---|
+| External name with full management refused; with `Observe`, or in a namespace labelled `allow-adoption=true`, accepted; without external name, accepted | ✅ 4 / 4 |
+| Observe import switched to full management refused; edited while still Observe accepted | ✅ 2 / 2 |
+| External name set by hand on a managed object refused; other edits accepted | ✅ 2 / 2 |
+| The provider still writes the external name of a new object (real record) | ✅ |
+| Second object on that record refused | ✅ |
+| DNS scope: unscoped namespace accepts any name; scoped namespace accepts names inside its suffixes (any case), refuses the zone apex, other names, `evildev.` look-alikes, relative names and `@` | ✅ 10 / 10 |
+
+Found while writing it: `matchConditions` cannot read `namespaceObject`. A
+first version that did failed closed and refused every `DnsRecord` write,
+the provider's included; the namespace check now lives in a variable.
 
 ## Provider upgrade
 

@@ -401,6 +401,19 @@ def phase_validation():
             ok = (p.returncode == 0) == allowed
             detail = "" if p.returncode == 0 else p.stderr.split("denied request: ")[-1].strip()[:90]
             record(f"{kind} {value!r} {'accepted' if allowed else 'refused'}", ok, detail)
+    # gitops/cloudflare/ownership.yaml: taking an existing object needs Observe
+    if subprocess.run(["kubectl", "get", "validatingadmissionpolicy", "cloudflare-adoption-guard"],
+                      capture_output=True).returncode:
+        record("adoption guard installed", None, "policy not installed")
+        return
+    for policies, allowed in ((None, False), (["Observe"], True)):
+        obj = mr("DnsRecord", "dns", "adopt", {"zoneId": ZONE, "name": f"{PREFIX}.{ZONE_NAME}", "type": "TXT",
+                                               "content": '"x"', "ttl": 300}, policies=policies, ext="0" * 32)
+        p = subprocess.run(["kubectl", "apply", "--dry-run=server", "-f", "-"],
+                           input=json.dumps(obj), text=True, capture_output=True)
+        detail = "" if p.returncode == 0 else p.stderr.split("denied request: ")[-1].strip()[:90]
+        record(f"external-name with {policies or 'full management'} {'accepted' if allowed else 'refused'}",
+               (p.returncode == 0) == allowed, detail)
 
 
 def cond(o, kind):

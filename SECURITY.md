@@ -40,6 +40,21 @@ Most risks come from who can reach those credentials through Kubernetes.
   (API token values, service token secrets, Turnstile secrets). Restrict
   `get` on Secrets in those namespaces.
 
+### Ownership of Cloudflare objects
+
+- `gitops/cloudflare/ownership.yaml` makes taking an existing Cloudflare
+  object an explicit decision: with `crossplane.io/external-name` set by a
+  person, only a read-only import (`managementPolicies: ["Observe"]`) is
+  accepted, unless the namespace has the label
+  `cloudflare.crossplane.io/allow-adoption=true`. Otherwise two objects can
+  point at the same Cloudflare object, overwrite each other, and deleting one
+  deletes the object for both.
+- Annotate each namespace with the DNS names it may use
+  (`cloudflare.crossplane.io/dns-names: dev.example.com`): a DNS record with
+  an existing name is added next to it by Cloudflare, without error.
+- These are admission policies: anyone who can delete them can bypass them.
+  Keep ValidatingAdmissionPolicy objects under cluster-admin only.
+
 ### Changes made outside Kubernetes
 
 - Edits in the Cloudflare dashboard are **reverted**, not blocked, at the next

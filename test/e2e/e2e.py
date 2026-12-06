@@ -15,6 +15,9 @@ Environment
   CLOUDFLARE_ACCOUNT_TOKENS_TOKEN  optional, dashboard token with account "API Tokens: Edit"
   E2E_R2=1                    optional, R2 must be enabled on the account
   E2E_KEEP=1                  optional, keep the objects for inspection
+  E2E_UPGRADE_TO=<package>    optional, switch the provider package after the
+                              drift phase and check nothing is recreated
+                              (test/upgrade/run.sh sets it)
 
 The current kubectl context must run Crossplane and provider-cloudflare with
 the kinds of gitops/cloudflare/activation-policy.yaml active
@@ -400,6 +403,87 @@ def phase_validation():
             record(f"{kind} {value!r} {'accepted' if allowed else 'refused'}", ok, detail)
 
 
+def cond(o, kind):
+    for c in get(o, "").get("status", {}).get("conditions", []):
+        if c["type"] == kind:
+            return c["status"] == "True"
+    return False
+
+
+def phase_upgrade(to):
+    """Switch the Provider package, then check that the new version takes over
+    every object without creating or updating anything in Cloudflare."""
+    print(f"\n== upgrade: provider package -> {to}")
+    prov = ["providers.pkg.crossplane.io", "provider-cloudflare"]
+    live = [(o, p, i) for o, p, i in imports + cases if o["metadata"]["name"] + o["kind"] not in skipped]
+    before = {o["metadata"]["name"] + o["kind"]: ext_name(o) for o, _, _ in live}
+    rev = json.loads(kubectl("get", *prov, "-o", "json"))["status"].get("currentRevision", "")
+    t = time.time()
+    kubectl("patch", *prov, "--type", "merge", "-p", json.dumps({"spec": {"package": to}}))
+
+    def switched():
+        st = json.loads(kubectl("get", *prov, "-o", "json"))["status"]
+        healthy = any(c["type"] == "Healthy" and c["status"] == "True" for c in st.get("conditions", []))
+        return st.get("currentRevision", rev) != rev and healthy
+    ok = wait(switched, 600, 5)
+    new = json.loads(kubectl("get", *prov, "-o", "json"))["status"].get("currentRevision", "")
+    detail = f"{rev} -> {new}"
+    if not ok:
+        conds = json.loads(kubectl("get", *prov, "-o", "json"))["status"].get("conditions", [])
+        detail += ": " + " ".join(c.get("message", "") for c in conds if c["status"] != "True")[:160]
+    record("provider running the new package revision", ok, detail, t)
+    if not ok:
+        return
+
+    since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    for o, _, _ in live:  # reconcile now instead of waiting for the next poll
+        kubectl("annotate", f"{o['kind'].lower()}.{o['apiVersion'].split('/')[0]}", o["metadata"]["name"],
+                "-n", NS, f"reconcile.crossplane.io/poke={time.time()}", "--overwrite")
+    # the conditions written by the old pod stay True: wait until the new pod
+    # has reconciled every kind at least as many times as there are objects
+    pod = kubectl("get", "pods", "-n", "crossplane-system", "-l", f"pkg.crossplane.io/revision={new}",
+                  "-o", "jsonpath={.items[0].metadata.name}")
+    want = {}
+    for o, _, _ in live:
+        k = f"{o['apiVersion']}, kind={o['kind'].lower()}"
+        want[k] = want.get(k, 0) + 1
+
+    def reconciled():
+        counts, errors = {}, 0
+        raw = kubectl("get", "--raw", f"/api/v1/namespaces/crossplane-system/pods/{pod}:8080/proxy/metrics")
+        for m in re.finditer(r'controller_runtime_reconcile_total\{controller="managed/([^"]+)",result="(\w+)"\} (\d+)', raw):
+            if m.group(2) == "error":
+                errors += int(m.group(3))
+            else:
+                counts[m.group(1)] = counts.get(m.group(1), 0) + int(m.group(3))
+        missing = [k for k, n in want.items() if counts.get(k, 0) < n]
+        return missing, errors
+    t = time.time()
+    ok = wait(lambda: not reconciled()[0], 300, 5)
+    missing, errors = reconciled()
+    record("new provider pod reconciled every object", ok and not errors,
+           f"{len(want)} kinds, reconcile errors={errors}" + (f", missing {missing[:3]}" if missing else ""), t)
+    t = time.time()
+    for o, path, ident in live:
+        ok = wait(lambda o=o: ready(o) and cond(o, "Synced"), 300)
+        e = ext_name(o)
+        same = e == before[o["metadata"]["name"] + o["kind"]]
+        there = exists(path.format(e=e), ident)
+        detail = "" if same else f"external-name changed: {before[o['metadata']['name'] + o['kind']][:12]} -> {e[:12]}"
+        if not ok:
+            detail = "not Ready/Synced: " + sync_message(o)[-100:]
+        elif not there:
+            detail = "not found in Cloudflare"
+        record(f"after upgrade {o['kind']}: Ready, same object", ok and same and there, detail, t)
+
+    time.sleep(60)  # let late reconciles report
+    events = json.loads(kubectl("get", "events", "-n", NS, "-o", "json"))["items"]
+    writes = sorted({f"{e['involvedObject']['kind']} {e['reason']}" for e in events
+                     if e.get("reason") in ("CreatedExternalResource", "UpdatedExternalResource")
+                     and max(e.get("lastTimestamp") or "", e.get("eventTime") or "") >= since})
+    record("no create or update in Cloudflare after the upgrade", not writes, ", ".join(writes))
+
+
 def main():
     print(f"provider-cloudflare e2e, prefix {PREFIX}, namespace {NS}, zone {ZONE_NAME}")
     setup()
@@ -410,6 +494,8 @@ def main():
         phase_marker()
         phase_update()
         phase_drift()
+        if env("E2E_UPGRADE_TO"):
+            phase_upgrade(env("E2E_UPGRADE_TO"))
     finally:
         if env("E2E_KEEP") == "1":
             print(f"\nE2E_KEEP=1: objects kept in namespace {NS} (prefix {PREFIX})")

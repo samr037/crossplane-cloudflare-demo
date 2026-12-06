@@ -224,6 +224,10 @@ plan: 69 of 71 checks passed, 0 failed, 2 skipped (the account's single IP list
 was in use). The full list of what has been tested, including
 IP list scale tests and malformed entries, is in [TESTS.md](TESTS.md).
 
+`test/upgrade/run.sh` runs the same objects through a provider upgrade
+(`UPGRADE_TO=<package>`) and checks that nothing is recreated or changed in
+Cloudflare. Results of every suite: [TESTS.md](TESTS.md).
+
 ## Repository layout
 
 | Path | What |
@@ -234,6 +238,7 @@ IP list scale tests and malformed entries, is in [TESTS.md](TESTS.md).
 | [`gitops/argocd/`](gitops/argocd) | Argo CD Applications (Crossplane, then Cloudflare). |
 | [`quickstart/`](quickstart) | kind quick start and cleanup. |
 | [`test/e2e/`](test/e2e) | End-to-end tests against a real account; results in [`TESTS.md`](TESTS.md). |
+| [`test/upgrade/`](test/upgrade) | Provider upgrade test (old package, objects, new package). |
 
 ## Things to know
 

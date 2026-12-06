@@ -19,7 +19,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Shell scripts
-        run: shellcheck -S warning quickstart/*.sh provider/hack/*.sh test/e2e/*.sh
+        run: shellcheck -S warning quickstart/*.sh provider/hack/*.sh test/*/*.sh
       - name: Python scripts
         run: python3 -m py_compile provider/hack/autoconfig.py gitops/cloudflare/examples/dashboard-links.py test/e2e/e2e.py
       - name: YAML manifests parse

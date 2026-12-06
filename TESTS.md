@@ -10,6 +10,7 @@ the Cloudflare API. Runs were made on the free Cloudflare plan.
 | Resource kinds created and deleted | **21** |
 | IP list lifecycle and scale (50 → 2,000 entries) | **13 / 13** |
 | Malformed IP entries | **5 / 5** refused without damage |
+| Provider upgrade (`test/upgrade/run.sh`) | **94 / 96**, 0 failed; 24 / 24 upgrade checks |
 | IP list admission policy | **50 / 50** (lab) + 16 / 16 in e2e |
 
 ## End-to-end suite
@@ -123,6 +124,29 @@ All 22 values were checked on both kinds (44 checks), plus:
 | 3,015 entries with 15 bad ones: refused in 0.12 s, message lists the first 10 | ✅ |
 | Object created before the policy with a bad entry: metadata updates and deletion still work, spec changes refused | ✅ |
 | e2e phase `validation`: 16 server-side dry-runs, nothing sent to Cloudflare | ✅ 16 / 16 |
+
+## Provider upgrade
+
+`test/upgrade/run.sh` installs a package, runs the e2e create, update and
+drift phases, switches the `Provider` to another package, checks that the new
+version takes over, then deletes everything with the new version.
+
+Run of 2026-12-06: from the published v0.1.0 to v0.1.0 repackaged with a new
+digest (`UPGRADE_TO=repack`, the default while no newer release exists). Same
+binary, but Crossplane creates a new package revision and starts a new
+provider pod with no state in memory.
+
+| Check | Result |
+|---|---|
+| New package revision Healthy, old one Inactive | ✅ 20 s |
+| New pod reconciled every object (controller-runtime metrics, 22 kinds), 0 reconcile errors | ✅ |
+| Each of the 22 objects Ready and Synced, same external name, still in Cloudflare | ✅ 22 / 22 |
+| No `CreatedExternalResource` or `UpdatedExternalResource` event after the switch | ✅ |
+| Every object deleted by the new version, imports untouched | ✅ |
+
+Found while writing it: Crossplane fetches the package as `linux/amd64`
+whatever the host, so a package pushed for a single other platform (or with
+build attestations in its index) never becomes a revision.
 
 ## Packaging
 

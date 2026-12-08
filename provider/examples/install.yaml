@@ -3,4 +3,4 @@ kind: Provider
 metadata:
   name: provider-cloudflare
 spec:
-  package: ghcr.io/samr037/crossplane-cloudflare-demo/provider-cloudflare:v0.1.0
+  package: ghcr.io/samr037/crossplane-cloudflare-demo/provider-cloudflare:v0.1.1

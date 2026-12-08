@@ -11,7 +11,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 export CLUSTER_NAME="${CLUSTER_NAME:-crossplane-cloudflare-e2e}"
-export PROVIDER_PACKAGE="${PROVIDER_PACKAGE-ghcr.io/samr037/crossplane-cloudflare-demo/provider-cloudflare:v0.1.0}"
+export PROVIDER_PACKAGE="${PROVIDER_PACKAGE-ghcr.io/samr037/crossplane-cloudflare-demo/provider-cloudflare:v0.1.1}"
 export QUICKSTART_DEMO=0
 export E2E_REPORT="${E2E_REPORT:-$ROOT/test/e2e/report.md}"
 

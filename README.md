@@ -108,7 +108,7 @@ Requirements: Docker, [kind](https://kind.sigs.k8s.io/), kubectl and Helm.
 git clone https://github.com/samr037/crossplane-cloudflare-demo.git
 cd crossplane-cloudflare-demo
 
-export PROVIDER_PACKAGE=ghcr.io/samr037/crossplane-cloudflare-demo/provider-cloudflare:v0.1.0
+export PROVIDER_PACKAGE=ghcr.io/samr037/crossplane-cloudflare-demo/provider-cloudflare:v0.1.1
 export CLOUDFLARE_API_TOKEN=...          # never printed, stored in a Secret
 export CLOUDFLARE_ACCOUNT_ID=...         # dashboard URL: dash.cloudflare.com/<account id>
 export CLOUDFLARE_ZONE_ID=...            # zone Overview page, right column
@@ -291,8 +291,8 @@ Releases are built on a workstation: linking the provider binary needs about
 ```console
 gh auth refresh -s write:packages
 gh auth token | docker login ghcr.io -u "$(gh api user --jq .login)" --password-stdin
-./hack/release.sh v0.1.0            # linux/amd64 + linux/arm64, pushed to GHCR
-git tag v0.1.0 && git push origin v0.1.0
+./hack/release.sh v0.1.1            # linux/amd64 + linux/arm64, pushed to GHCR
+git tag v0.1.1 && git push origin v0.1.1
 ```
 
 CI (`ci.yml`) regenerates the provider on every push and fails if the

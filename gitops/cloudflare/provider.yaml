@@ -5,7 +5,7 @@ kind: Provider
 metadata:
   name: provider-cloudflare
 spec:
-  package: ghcr.io/samr037/crossplane-cloudflare-demo/provider-cloudflare:v0.1.0
+  package: ghcr.io/samr037/crossplane-cloudflare-demo/provider-cloudflare:v0.1.1
   # Automatic: a new tag is activated right away. Use Manual for major
   # Terraform bumps, then approve by setting it back to Automatic.
   revisionActivationPolicy: Automatic

@@ -187,7 +187,7 @@ build attestations in its index) never becomes a revision.
 
 | Check | Result |
 |---|---|
-| Package v0.1.0 (amd64 + arm64) pulled anonymously from GHCR | ✅ |
+| Packages v0.1.0 and v0.1.1 (amd64 + arm64) pulled anonymously from GHCR | ✅ |
 | kind quick start from the published package on a clean cluster | ✅ |
 | CRDs activated on demand (`defaultActivations: []` + activation policy) | ✅ |
 | CI: lint (shellcheck, Python, YAML) and `make generate` with no diff | ✅ |

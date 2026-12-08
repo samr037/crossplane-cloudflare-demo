@@ -47,9 +47,15 @@ if [ "$TO" = repack ]; then
     docker buildx build -q --platform linux/amd64,linux/arm64 --provenance=false --sbom=false \
       -t "localhost:${REGISTRY_PORT}/provider-cloudflare:upgrade-test" --push - >/dev/null
   TO="${REG_IP}:5000/provider-cloudflare:upgrade-test"
+fi
+
+# A package served over plain HTTP from a private IP (local registry): let the
+# nodes pull its image too.
+TO_HOST="${TO%%/*}"
+if [[ "$TO_HOST" =~ ^(10|172|192)\.[0-9.]+:[0-9]+$ ]]; then
   for node in $(kind get nodes --name "$CLUSTER_NAME"); do
-    docker exec "$node" sh -c "mkdir -p /etc/containerd/certs.d/${REG_IP}:5000 && \
-      printf '[host.\"http://${REG_IP}:5000\"]\n' > /etc/containerd/certs.d/${REG_IP}:5000/hosts.toml"
+    docker exec "$node" sh -c "mkdir -p /etc/containerd/certs.d/${TO_HOST} && \
+      printf '[host.\"http://${TO_HOST}\"]\n' > /etc/containerd/certs.d/${TO_HOST}/hosts.toml"
   done
 fi
 

@@ -2,6 +2,7 @@ package config
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -74,9 +75,23 @@ func importIDFromTemplate(tmpl string) config.GetIDFn {
 	}
 }
 
+// idOrNameConflict is config.IDAsExternalName with a useful error. Some
+// Cloudflare resources (Workers scripts) are read by name: when an object with
+// that name already exists outside Crossplane, the read before create finds it
+// but returns no ID, and upjet's default only says "cannot find id in tfstate".
+func idOrNameConflict(tfstate map[string]any) (string, error) {
+	if id, ok := tfstate["id"].(string); ok && id != "" {
+		return id, nil
+	}
+	return "", errors.New("Cloudflare already has an object with this name that this resource does not manage: " +
+		"choose another name, or import the existing one with managementPolicies [\"Observe\"] " +
+		"and the crossplane.io/external-name annotation")
+}
+
 // withImportID is IdentifierFromProvider with a composite import ID.
 func withImportID(tmpl string) config.ExternalName {
 	e := config.IdentifierFromProvider
+	e.GetExternalNameFn = idOrNameConflict
 	e.GetImportIDFn = importIDFromTemplate(tmpl)
 	return e
 }

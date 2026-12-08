@@ -10,7 +10,7 @@ the Cloudflare API. Runs were made on the free Cloudflare plan.
 | Resource kinds created and deleted | **21** |
 | IP list lifecycle and scale (50 → 2,000 entries) | **13 / 13** |
 | Malformed IP entries | **5 / 5** refused without damage |
-| Provider upgrade (`test/upgrade/run.sh`) | **94 / 96**, 0 failed; 24 / 24 upgrade checks |
+| Provider upgrade (`test/upgrade/run.sh`) | v0.1.0 → v0.1.1-rc.1: **100 / 102**, 0 failed |
 | Same name and double owner (measured) | 7 cases, 2 risks, both covered by `ownership.yaml` (20 / 20) |
 | IP list admission policy | **50 / 50** (lab) + 16 / 16 in e2e |
 
@@ -137,7 +137,7 @@ the production object, then a Kubernetes object asks for the same name.
 | `DnsRecord` A, existing name, same IP | Refused: `An identical record already exists` | none |
 | `DnsRecord` CNAME on a name with an A record | Refused | none |
 | `DnsRecord` A, existing name, other IP | **Added next to it**: the name answers with both addresses | DNS scope policy |
-| `WorkersScript` with an existing name | Not overwritten: the provider finds the script but cannot attach it (`cannot find id in tfstate`), stays `Synced=False` while showing `Ready=True`; deleting the object leaves the script | low, misleading status |
+| `WorkersScript` with an existing name | Not overwritten: the provider finds the script but cannot attach it, stays `Synced=False` (while showing `Ready=True`); deleting the object leaves the script. Up to v0.1.0 the error was `cannot find id in tfstate`; from v0.1.1 it says that Cloudflare already has an object with this name and how to import it. Checked by the e2e phase `same name` | low |
 | Two objects with the same `crossplane.io/external-name` | **Each reconcile writes its own value** (`owner-b`, `owner-a`, `owner-b`, ...); deleting one deletes the record, the other recreates it with a new ID | adoption guard |
 
 [`gitops/cloudflare/ownership.yaml`](gitops/cloudflare/ownership.yaml) checks, on the lab:
@@ -160,6 +160,11 @@ the provider's included; the namespace check now lives in a variable.
 `test/upgrade/run.sh` installs a package, runs the e2e create, update and
 drift phases, switches the `Provider` to another package, checks that the new
 version takes over, then deletes everything with the new version.
+
+Run of 2026-12-08: from the published v0.1.0 to the v0.1.1 release
+candidate. All 22 objects taken over (same external name, Ready, Synced), no
+create or update in Cloudflare, then the `same name` phase passed on the new
+version: 100 / 102, 0 failed, 2 skipped (IP list slot in use).
 
 Run of 2026-12-06: from the published v0.1.0 to v0.1.0 repackaged with a new
 digest (`UPGRADE_TO=repack`, the default while no newer release exists). Same

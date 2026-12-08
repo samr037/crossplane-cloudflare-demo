@@ -497,6 +497,51 @@ def phase_upgrade(to):
     record("no create or update in Cloudflare after the upgrade", not writes, ", ".join(writes))
 
 
+def phase_conflict():
+    """A Workers script whose name is already taken outside Kubernetes must not
+    be overwritten, nor deleted with the Kubernetes object."""
+    print("\n== same name: object created outside Kubernetes")
+    name = f"{PREFIX}-taken"
+    boundary = "e2e" + PREFIX.replace("-", "")
+    js = "export default { fetch() { return new Response('outside') } }"
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"metadata\"\r\n"
+            "Content-Type: application/json\r\n\r\n" + json.dumps({"main_module": "worker.js"}) +
+            f"\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"worker.js\"; filename=\"worker.js\"\r\n"
+            f"Content-Type: application/javascript+module\r\n\r\n{js}\r\n--{boundary}--\r\n").encode()
+    req = urllib.request.Request(f"{API}/accounts/{ACC}/workers/scripts/{name}", method="PUT", data=body,
+                                 headers={"Authorization": f"Bearer {TOKEN}",
+                                          "Content-Type": f"multipart/form-data; boundary={boundary}"})
+    try:
+        urllib.request.urlopen(req, timeout=30).read()
+    except urllib.error.HTTPError as e:
+        record("same name: script created outside Kubernetes", False, f"HTTP {e.code}")
+        return
+
+    def content():
+        req = urllib.request.Request(f"{API}/accounts/{ACC}/workers/scripts/{name}/content/v2",
+                                     headers={"Authorization": f"Bearer {TOKEN}"})
+        try:
+            return urllib.request.urlopen(req, timeout=30).read().decode(errors="replace")
+        except urllib.error.HTTPError:
+            return ""
+    o = mr("WorkersScript", "workers", "taken", {**A, "scriptName": name, "mainModule": "worker.js",
+                                                 "content": "export default { fetch() { return new Response('k8s') } }"})
+    try:
+        t = time.time()
+        apply([o])
+        wait(lambda: "this name" in sync_message(o) or "id in tfstate" in sync_message(o), 120)
+        msg = sync_message(o)
+        record("same name: Kubernetes object not synced", not cond(o, "Synced"), "", t)
+        record("same name: existing script not overwritten", "outside" in content())
+        record("same name: error names the conflict", "already has an object with this name" in msg,
+               msg[-110:] if "already has an object" not in msg else "")
+        kubectl("delete", *[f"{o['kind'].lower()}.{o['apiVersion'].split('/')[0]}", o["metadata"]["name"]],
+                "-n", NS, "--wait=true", "--timeout=120s")
+        record("same name: existing script kept after deleting the object", "outside" in content())
+    finally:
+        cf("DELETE", f"accounts/{ACC}/workers/scripts/{name}?force=true")
+
+
 def main():
     print(f"provider-cloudflare e2e, prefix {PREFIX}, namespace {NS}, zone {ZONE_NAME}")
     setup()
@@ -509,6 +554,7 @@ def main():
         phase_drift()
         if env("E2E_UPGRADE_TO"):
             phase_upgrade(env("E2E_UPGRADE_TO"))
+        phase_conflict()
     finally:
         if env("E2E_KEEP") == "1":
             print(f"\nE2E_KEEP=1: objects kept in namespace {NS} (prefix {PREFIX})")

@@ -21,7 +21,9 @@ jobs:
       - name: Shell scripts
         run: shellcheck -S warning quickstart/*.sh provider/hack/*.sh test/*/*.sh
       - name: Python scripts
-        run: python3 -m py_compile provider/hack/autoconfig.py gitops/cloudflare/examples/dashboard-links.py test/e2e/e2e.py
+        run: python3 -m py_compile provider/hack/autoconfig.py gitops/cloudflare/examples/dashboard-links.py test/e2e/e2e.py tools/import/cfimport.py
+      - name: Import tool tests
+        run: python3 -m unittest tools/import/test_cfimport.py
       - name: YAML manifests parse
         run: |
           python3 - <<'PY'

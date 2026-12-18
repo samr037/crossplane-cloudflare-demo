@@ -239,6 +239,8 @@ Cloudflare. Results of every suite: [TESTS.md](TESTS.md).
 | [`quickstart/`](quickstart) | kind quick start and cleanup. |
 | [`test/e2e/`](test/e2e) | End-to-end tests against a real account; results in [`TESTS.md`](TESTS.md). |
 | [`test/upgrade/`](test/upgrade) | Provider upgrade test (old package, objects, new package). |
+| [`tools/import/`](tools/import) | Import existing objects from a Terraform state or the Cloudflare API, then adopt them ([docs/migration.md](docs/migration.md)). |
+| [`docs/`](docs) | Migration guide and operations runbook. |
 
 ## Things to know
 
@@ -274,7 +276,9 @@ Cloudflare. Results of every suite: [TESTS.md](TESTS.md).
 - **Tested** on the free plan. Paid and Enterprise resources (load balancing,
   Waiting Room, Magic WAN, DLP, CASB) are generated but untested.
 
-See [SECURITY.md](SECURITY.md) before using it with production credentials.
+See [SECURITY.md](SECURITY.md) before using it with production credentials,
+[docs/migration.md](docs/migration.md) to bring an existing account under the
+provider, and [docs/operations.md](docs/operations.md) for day-to-day tasks.
 
 ## Upgrading the Cloudflare Terraform provider
 
